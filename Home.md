@@ -1,4 +1,4 @@
-# 📝 Plan y Diseño de Pruebas Unitarias (IEEE 29119-3) - Monica CRM
+# Plan y Diseño de Pruebas Unitarias (IEEE 29119-3) - Monica CRM
 
 | Campo | Valor |
 | :--- | :--- |
@@ -37,9 +37,10 @@
 
 ## 4. Planificación
 *   **Hitos:**
-    *   *Inicio de Fase:* Análisis de arquitectura y elaboración formal de este Plan de Pruebas.
-    *   *Fase Intermedia:* Codificación y automatización de scripts PHPUnit enfocados en `app/Services/`.
-    *   *Fin de Fase:* Integración con GitHub Actions y validación final de métricas.
+    *   **Hito 1: Pruebas Unitarias (22 de Mayo al 10 de Junio)**
+        *   *Sub-hito 1.1 (Inicio de Fase):* Análisis de arquitectura y elaboración formal de este Plan de Pruebas. *(Finalizado: 29 de Mayo)*
+        *   *Sub-hito 1.2 (Fase Intermedia):* Codificación y automatización de scripts PHPUnit enfocados en `app/Services/`. *(30 de Mayo al 06 de Junio)*
+        *   *Sub-hito 1.3 (Fin de Fase):* Integración con GitHub Actions y validación final de métricas. *(07 de Junio al 10 de Junio)*
 *   **Riesgos y mitigación:** 
     *   *Riesgo:* Lentitud masiva por operaciones de I/O en disco durante las pruebas.
     *   *Mitigación:* Forzar el uso estricto de bases de datos en memoria RAM para ejecución en milisegundos.
