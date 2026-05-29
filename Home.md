@@ -1,44 +1,15 @@
-# Plan de Pruebas Unitarias - Monica CRM
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h1>Plan de Pruebas Unitarias - Monica CRM</h1><p>Este documento define la estrategia, alcance, criterios y herramientas que el Equipo Suri utilizará para evaluar y fortalecer la calidad del proyecto open source Monica CRM mediante pruebas automatizadas orientadas a la validación de lógica de negocio.</p><hr><h2>1. Objetivo del Plan</h2><p>El objetivo principal es verificar el correcto funcionamiento de los componentes críticos del sistema Monica CRM mediante pruebas automatizadas enfocadas en validar reglas de negocio, integridad funcional y robustez ante escenarios excepcionales.</p><p>El plan busca:</p><ul><li><p>Validar lógica de negocio crítica.</p></li><li><p>Detectar errores funcionales y regresiones.</p></li><li><p>Analizar la calidad de las pruebas existentes.</p></li><li><p>Complementar escenarios no cubiertos.</p></li><li><p>Fortalecer módulos prioritarios del sistema.</p></li><li><p>Incrementar la confiabilidad y mantenibilidad del software.</p></li></ul><p>El trabajo del equipo no se limitará únicamente a crear nuevas pruebas, sino también a evaluar críticamente la suite de testing ya existente dentro del repositorio.</p><hr><h2>2. Evaluación Inicial del Ecosistema de Testing</h2><p>Durante el análisis del repositorio Monica CRM se identificó una arquitectura madura de pruebas automatizadas implementada mediante <code inline="">PHPUnit 10.1</code>.</p><p>Actualmente el proyecto posee suites organizadas en:</p><ul><li><p><code inline="">tests/Feature</code></p></li><li><p><code inline="">tests/Unit</code></p></li></ul><p>La cobertura existente incluye:</p><ul><li><p>modelos del dominio,</p></li><li><p>helpers utilitarios,</p></li><li><p>controladores,</p></li><li><p>autenticación,</p></li><li><p>relaciones ORM,</p></li><li><p>servicios especializados,</p></li><li><p>validaciones funcionales.</p></li></ul><p>Asimismo, el análisis del archivo <code inline="">phpunit.xml</code> evidenció:</p><ul><li><p>entorno aislado de testing,</p></li><li><p>configuración optimizada para ejecución automatizada,</p></li><li><p>soporte para integración continua,</p></li><li><p>definición de cobertura orientada al directorio <code inline="">app/</code>.</p></li></ul><p>El objetivo del equipo será fortalecer estratégicamente escenarios prioritarios y complementar validaciones relacionadas con:</p><ul><li><p>casos negativos,</p></li><li><p>escenarios límite,</p></li><li><p>manejo de errores,</p></li><li><p>robustez funcional.</p></li></ul><hr><h2>3. Herramientas y Tecnologías</h2>
+Herramienta | Propósito
+-- | --
+PHPUnit 10.1 | Framework principal de pruebas automatizadas
+Laravel Testing Framework | Soporte de testing del ecosistema Laravel
+Mockery | Simulación de dependencias externas
+GitHub Actions | Automatización CI/CD
+Composer | Gestión de dependencias
+GitHub Projects | Seguimiento y trazabilidad
 
-Este documento define la estrategia, alcance y herramientas que el Equipo Suri utilizará para asegurar la calidad del código del proyecto Monica CRM mediante pruebas unitarias.
-
-## 1. Objetivo del Plan
-El objetivo principal es verificar el correcto funcionamiento aislado de las reglas de negocio (Core Business Logic) del sistema, garantizando que cada componente individual responda adecuadamente a diferentes escenarios (casos de éxito y manejo de errores) sin depender de recursos externos como la base de datos de producción o el navegador web.
-
-## 2. Herramientas y Tecnologías
-Para ejecutar este plan, el equipo utilizará el siguiente stack tecnológico de testing:
-* **Framework Principal:** `PHPUnit` (Estándar de la industria para aplicaciones PHP/Laravel).
-* **Base de Datos:** `SQLite (In-Memory)`. Las pruebas se ejecutarán en memoria RAM para garantizar máxima velocidad y no contaminar la base de datos real.
-* **Técnica de Aislamiento:** *Mocking* usando `Mockery`. Se simularán servicios externos (ej. envío de correos o APIs de terceros) para asegurar que las pruebas sean 100% unitarias.
-
-## 3. Alcance (Scope) de las Pruebas
-Dado que la arquitectura de Monica delega su lógica fuerte a la capa de "Servicios" y "Modelos", el alcance de nuestras pruebas unitarias cubrirá estrictamente las siguientes áreas:
-
-1. **Directorio `app/Services/`**: Lógica transaccional (Creación, actualización y eliminación de registros).
-2. **Directorio `app/Models/`**: Mutadores, accesores y validación de relaciones de la base de datos.
-3. **Directorio `app/Helpers/`**: Funciones matemáticas y de formato de fechas.
-
-*Nota: Quedan excluidos de este plan los Controladores y las Vistas (Blade/Vue), ya que su validación corresponde a pruebas de integración o E2E.*
-
-## 4. Estrategia de Diseño de Pruebas (Patrón AAA)
-Todas las pruebas unitarias que desarrolle el equipo seguirán el patrón **AAA**:
-* **Arrange (Preparar):** Configurar el estado inicial, crear objetos simulados y preparar los datos de entrada.
-* **Act (Actuar):** Ejecutar el método o función específica que se está probando.
-* **Assert (Afirmar):** Comprobar que el resultado obtenido coincide exactamente con el resultado esperado.
-
-## 5. Módulos Prioritarios a Evaluar (Sprint Backlog)
-Durante la fase de ejecución, el equipo se dividirá la creación de pruebas unitarias para los siguientes módulos críticos:
-
-### A. Módulo de Contactos (`Services/Contact/`)
-* **Validación de Integridad:** Probar que la creación de un contacto (`CreateContact`) falle controladamente si faltan campos obligatorios.
-* **Reglas de Negocio:** Verificar la asignación automática de Avatares por defecto según las iniciales del usuario.
-
-### B. Módulo de Recordatorios (`Services/Contact/Reminder/`)
-* **Lógica de Fechas:** Evaluar que el cálculo del próximo recordatorio sea matemáticamente exacto considerando años bisiestos y zonas horarias.
-* **Límites:** Asegurar que el sistema rechace la creación de recordatorios con fechas en el pasado.
-
-### C. Módulo de Actividades (`Services/Account/Activity/`)
-* **Asociación:** Probar la correcta vinculación entre un objeto *Contacto* y un objeto *Actividad*.
-
-## 6. Integración Continua (CI/CD)
-Para automatizar la ejecución de este plan, el equipo integrará **GitHub Actions**. Se configurará un *workflow* que ejecutará automáticamente el comando `php artisan test --testsuite=Unit` cada vez que un desarrollador realice un *Push* o *Pull Request* hacia la rama principal, bloqueando la integración si alguna prueba unitaria falla.
+<hr><h2>11. Métricas de Calidad</h2><p>Las métricas consideradas incluyen:</p><ul><li><p>número total de pruebas ejecutadas,</p></li><li><p>tasa de éxito/fallo,</p></li><li><p>cobertura funcional,</p></li><li><p>cobertura de módulos críticos,</p></li><li><p>cantidad de defectos encontrados,</p></li><li><p>tiempo promedio de ejecución.</p></li></ul><hr><h2>12. Conclusiones</h2><p>El análisis realizado evidencia que Monica CRM posee una arquitectura madura y una suite de pruebas automatizadas considerablemente estructurada.</p><p>Sin embargo, existen oportunidades de fortalecimiento relacionadas con:</p><ul><li><p>escenarios negativos,</p></li><li><p>validaciones excepcionales,</p></li><li><p><em>boundary testing</em>,</p></li><li><p>robustez ante entradas inválidas.</p></li></ul><p>El presente plan establece una estrategia orientada no solo a ejecutar pruebas automatizadas, sino también a analizar críticamente la calidad del ecosistema de testing existente y fortalecer módulos prioritarios mediante un enfoque basado en riesgo.</p></body></html><!--EndFragment-->
+</body>
+</html>
