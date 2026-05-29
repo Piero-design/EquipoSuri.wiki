@@ -1,4 +1,4 @@
-# 📝 Plan y Diseño de Pruebas Unitarias (IEEE 29119-3) - Monica CRM
+# Plan y Diseño de Pruebas Unitarias - Monica CRM
 
 | Campo | Valor |
 | :--- | :--- |
@@ -113,6 +113,6 @@ Definición de las condiciones técnicas que deben cumplirse durante la ejecuci�
 
 ## 10. Aprobación
 *El presente plan fusionado ha sido elaborado bajo los más altos estándares, siendo revisado, validado y formalmente aprobado por:*
-*   **QA Lead:** [Nombre del Líder]
-*   **Equipo Suri:** [Nombre 2], [Nombre 3], [Nombre 4], [Nombre 5]
-*   **Evaluador Técnico / Profesor:** [Nombre del Profesor]
+*   **QA Lead:** Piero Javier Bernahola Vilca
+*   **Equipo Suri:** Sebastian Diaz Ticona, Christian Henry Venero Guevara , Max Junior Soncco Mamani, Cristian Raul Saya Vargas
+*   **Evaluador Técnico / Profesor:** Ing. Robert Edison Arisaca Mamani
