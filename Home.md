@@ -1,4 +1,4 @@
-# Plan y Diseño de Pruebas Unitarias - Monica CRM
+# 📝 Plan y Diseño de Pruebas Unitarias (IEEE 29119-3) - Monica CRM
 
 | Campo | Valor |
 | :--- | :--- |
@@ -15,7 +15,7 @@
 
 ## 1. Introducción, Alcance y Objetivos
 *   **Descripción del Sistema:** Monica CRM es una plataforma open source desarrollada en PHP (Laravel) orientada a la gestión de relaciones personales.
-*   **Alcance (Scope):** El testing se restringe al *Core Business Logic* (Backend), abarcando exclusivamente los servicios transaccionales en `app/Services/` (Contactos, Recordatorios, Actividades). Quedan excluidas las plataformas frontend (Vue/Blade) y pruebas de rendimiento.
+*   **Alcance (Scope):** El testing se restringe al *Core Business Logic* (Backend), abarcando los servicios transaccionales en `app/Services/` y la capa de Controladores de la **API REST** (`app/Http/Controllers/Api/`). Se evaluarán exhaustivamente los más de 30 módulos de la API (Overview, Contacts, Activities, Notes, Reminders, Tags, Tasks, Compliance, Journal, etc.). Quedan excluidas las plataformas frontend.
 *   **Objetivos:** Asegurar que las reglas de negocio funcionen con 100% de precisión bajo condiciones extremas y valores límite.
 
 ---
@@ -32,10 +32,10 @@
 ### 3.1 Integrantes y Roles
 | Rol | Integrante | Responsabilidad |
 | :--- | :--- | :--- |
-| **QA Lead** | [Nombre 1] | Diseñar la estrategia, aprobar condiciones de prueba y gestionar el tablero Kanban. |
-| **Automatizador / Tester** | [Nombre 2 y 3] | Programar y ejecutar los scripts en el framework PHPUnit. |
-| **DevOps** | [Nombre 4] | Configurar GitHub Actions y aislar la base de datos de pruebas. |
-| **Analista de Calidad** | [Nombre 5] | Documentar defectos, gestionar métricas y trazabilidad. |
+| **QA Lead** | Piero Javier Bernahola Vilca | Diseñar la estrategia, aprobar condiciones de prueba y gestionar el tablero Kanban. |
+| **Automatizador / Tester** | Sebastian Diaz Ticona, Christian Henry Venero Guevara | Programar y ejecutar los scripts en el framework PHPUnit. |
+| **DevOps** | Max Junior Soncco Mamani | Configurar GitHub Actions y aislar la base de datos de pruebas. |
+| **Analista de Calidad** | Cristian Raul Saya Vargas | Documentar defectos, gestionar métricas y trazabilidad. |
 
 ### 3.2 Herramientas Tecnológicas
 | Herramienta | Propósito en el Proyecto |
@@ -56,6 +56,8 @@ La siguiente matriz rastrea los requerimientos críticos del CRM hacia sus Condi
 | **REQ-CON-02** | El sistema debe asignar un Avatar automático si no hay foto subida. | Medio | CPD-002 |
 | **REQ-REM-01** | El sistema debe calcular el próximo aniversario de forma matemática exacta. | Alto | CPD-003, CPD-004 |
 | **REQ-ACT-01** | Una actividad no puede asociarse a un contacto borrado o inexistente. | Alto | CPD-005 |
+| **REQ-API-01** | La API REST debe denegar peticiones sin un Bearer Token válido. | Crítico | CPD-006 |
+| **REQ-API-02** | La API REST debe permitir operaciones CRUD en todos sus submódulos (*Contacts, Notes, Journal, Tags, Relationships, etc.*). | Alto | CPD-007 |
 
 ---
 
@@ -76,6 +78,8 @@ Definición de las condiciones técnicas que deben cumplirse durante la ejecuci�
 | **CPD-003** | Cálculo de evento en Año Bisiesto | Fecha de nacimiento seteada en `2024-02-29` | Algoritmos de Fecha |
 | **CPD-004** | Intento de agendar evento en el pasado | Rango de fecha negativo (ej. año 1990) | Límite inferior de fechas |
 | **CPD-005** | Asociación de Actividad inválida | ID de Contacto falso (ej. `ID=99999`) | Llave foránea nula |
+| **CPD-006** | Acceso a endpoints de la API sin Token Bearer | Petición HTTP a `/api/contacts` sin cabecera de Autorización | Respuesta HTTP 401 Unauthorized |
+| **CPD-007** | Creación y lectura de registros masivos vía API | Payload JSON válido iterando sobre los 30 módulos (`/api/activities`, `/api/notes`, `/api/tasks`, etc.) | Códigos HTTP 200 (Lectura) y 201 (Creación) |
 
 ---
 
@@ -83,6 +87,7 @@ Definición de las condiciones técnicas que deben cumplirse durante la ejecuci�
 *   **Módulo Recordatorios:** Precisión matemática del 100% en el cálculo de recurrencias, incluso simulando zonas horarias distintas a UTC.
 *   **Módulo Contactos:** Tiempo de ejecución de la prueba unitaria menor a `50 ms` usando la base de datos en memoria. Cero contaminación de datos.
 *   **Módulo Actividades:** Las excepciones por falta de integridad referencial deben ser interceptadas como mensajes controlados, nunca como un error fatal 500.
+*   **Módulo API REST:** Las pruebas deben cubrir los 30 endpoints oficiales (incluyendo *Addresses, Audit logs, Calls, Companies, Compliance, Conversations, Countries, Currencies, Debts, Documents, Genders, Gifts, Groups, Occupations, Photos, Relationships*). Toda petición debe cumplir los estándares JSON.
 
 ---
 
@@ -112,7 +117,7 @@ Definición de las condiciones técnicas que deben cumplirse durante la ejecuci�
 ---
 
 ## 10. Aprobación
-*El presente plan fusionado ha sido elaborado bajo los más altos estándares, siendo revisado, validado y formalmente aprobado por:*
+*El presente plan ha sido elaborado bajo los más altos estándares de calidad, siendo revisado, validado y formalmente aprobado por:*
 *   **QA Lead:** Piero Javier Bernahola Vilca
-*   **Equipo Suri:** Sebastian Diaz Ticona, Christian Henry Venero Guevara , Max Junior Soncco Mamani, Cristian Raul Saya Vargas
+*   **Equipo Suri:** Sebastian Diaz Ticona, Christian Henry Venero Guevara, Max Junior Soncco Mamani, Cristian Raul Saya Vargas
 *   **Evaluador Técnico / Profesor:** Ing. Robert Edison Arisaca Mamani
