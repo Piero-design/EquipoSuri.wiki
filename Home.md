@@ -4,91 +4,57 @@
 | :--- | :--- |
 | **Proyecto** | Monica CRM |
 | **Equipo** | Equipo Suri |
-| **Tipo de Documento** | Plan y Diseño de Pruebas (IEEE 29119-3) |
-| **Versión** | 1.0 |
+| **Tipo de Documento** | Plan de Pruebas (IEEE 29119-3) |
+| **Versión** | 1.1 |
 | **Curso** | Pruebas de Software |
 | **Repositorio** | [https://github.com/monicahq/monica](https://github.com/monicahq/monica) |
 
-> **Propósito:** Definir el enfoque, asignar recursos, traducir requisitos en condiciones de prueba y establecer las técnicas de diseño automatizado para verificar la lógica de negocio de Monica CRM.
-
 ---
 
-## 1. Introducción, Alcance y Objetivos
-*   **Descripción del Sistema:** Monica CRM es una plataforma open source desarrollada en PHP (Laravel) orientada a la gestión de relaciones personales.
-*   **Alcance (Scope):** El testing se restringe al *Core Business Logic* (Backend), abarcando los servicios transaccionales en `app/Services/` y la capa de Controladores de la **API REST** (`app/Http/Controllers/Api/`). Se evaluarán exhaustivamente los más de 30 módulos de la API (Overview, Contacts, Activities, Notes, Reminders, Tags, Tasks, Compliance, Journal, etc.). Quedan excluidas las plataformas frontend.
-*   **Objetivos:** Asegurar que las reglas de negocio funcionen con 100% de precisión bajo condiciones extremas y valores límite.
-
----
+## 1. Introducción
+*   **Propósito del plan:** Definir el enfoque, asignar recursos, y establecer las estrategias técnicas para verificar de forma automatizada la lógica de negocio del sistema Monica CRM.
+*   **Alcance (módulos, plataformas, entornos):** El testing se restringe exclusivamente al *Core Business Logic* (Backend). Abarca los servicios transaccionales en la capa `app/Services/` (Contactos, Actividades, Recordatorios) y los Controladores de la API REST. Quedan excluidas las plataformas frontend (Vue.js y Blade). Entorno de ejecución de pruebas: CLI local y GitHub Actions.
+*   **Referencias (normas, requisitos, diseño):** Se toma como referencia la Arquitectura Monolítica MVC del repositorio oficial de MonicaHQ y el estándar internacional IEEE 29119-3 para documentación de planes de prueba.
 
 ## 2. Enfoque y Estrategia
-*   **Nivel y Tipos de Prueba:** Pruebas Unitarias. Se aplicará validación funcional de caja blanca y pruebas de manejo de excepciones (Escenarios negativos).
-*   **Criterios de Entrada:** Código compilando sin errores, dependencias Composer instaladas y entorno `testing` configurado.
-*   **Criterios de Salida:** 100% de los Casos de Prueba de Diseño (CPD) ejecutados exitosamente, cero defectos críticos y pipeline CI/CD en "Verde".
+*   **Niveles:** Pruebas Unitarias (Unit Testing) y Pruebas de Integración (API Testing).
+*   **Tipos:** Funcionales (Caja Blanca), Pruebas de Límites (Boundary Testing) y Validación de Excepciones (Manejo de Errores).
+*   **Criterios de entrada:** El código fuente debe compilar sin errores en PHP 8.5, dependencias de Composer instaladas al 100%, y el archivo `.env` configurado en ambiente `testing`.
+*   **Criterios de salida:** 100% de los casos de prueba ejecutados exitosamente (Pass) en PHPUnit, cero defectos críticos y pipeline de CI/CD finalizando en estado "OK".
+*   **Cobertura esperada:** Se espera alcanzar y validar una métrica de **77% de Code Coverage** como mínimo en la capa de Servicios, validando las rutas críticas del negocio.
 
----
+## 3. Recursos y Roles
+*   **Equipo:**
+    *   *QA Lead:* Piero Javier Bernahola Vilca (Diseño de estrategia y aprobación).
+    *   *Automatizador / Tester:* Sebastian Diaz Ticona, Christian Henry Venero Guevara (Programación de scripts).
+    *   *DevOps:* Max Junior Soncco Mamani (Configuración de GitHub Actions).
+    *   *Analista de Calidad:* Cristian Raul Saya Vargas (Gestión de métricas).
+*   **Herramientas:** PHPUnit 10.1 (Ejecución core), Mockery (Simulación de dependencias/correos), GitHub Actions (CI/CD Pipeline).
+*   **Ambientes:** 
+    *   *DEV (Local):* macOS nativo ejecutando servidor de pruebas aislado.
+    *   *QA (Automático):* Entorno efímero en la nube a través de GitHub Actions.
+*   **Datos de prueba:** Se utilizarán bases de datos efímeras en RAM (SQLite In-Memory) junto a *Laravel Factories*. Todos los datos (nombres, fechas, correos) serán dinámicos, falsos y anonimizados con *Faker* para resguardo de privacidad.
 
-## 3. Recursos, Roles y Herramientas
+## 4. Planificación
+*   **Hitos:**
+    *   *Inicio de Fase:* Análisis de arquitectura y elaboración formal de este Plan de Pruebas.
+    *   *Fase Intermedia:* Codificación y automatización de scripts PHPUnit enfocados en `app/Services/`.
+    *   *Fin de Fase:* Integración con GitHub Actions y validación final de métricas.
+*   **Riesgos y mitigación:** 
+    *   *Riesgo:* Lentitud masiva por operaciones de I/O en disco durante las pruebas.
+    *   *Mitigación:* Forzar el uso estricto de bases de datos en memoria RAM para ejecución en milisegundos.
+*   **Dependencias:** Se depende de que el código fuente principal no contenga migraciones destructivas (`dropColumn`) incompatibles con bases de datos en memoria de pruebas (SQLite).
 
-### 3.1 Integrantes y Roles
-| Rol | Integrante | Responsabilidad |
-| :--- | :--- | :--- |
-| **QA Lead** | Piero Javier Bernahola Vilca | Diseñar la estrategia, aprobar condiciones de prueba y gestionar el tablero Kanban. |
-| **Automatizador / Tester** | Sebastian Diaz Ticona, Christian Henry Venero Guevara | Programar y ejecutar los scripts en el framework PHPUnit. |
-| **DevOps** | Max Junior Soncco Mamani | Configurar GitHub Actions y aislar la base de datos de pruebas. |
-| **Analista de Calidad** | Cristian Raul Saya Vargas | Documentar defectos, gestionar métricas y trazabilidad. |
+## 5. Gestión de Defectos y Métricas
+*   **Flujo de defectos:** `Fallo detectado (X Roja en PHPUnit)` → `Defecto Asignado a Tester` → `En Corrección (Refactorización)` → `Verificado (Pipeline en Verde)` → `Cerrado`.
+*   **Severidad/prioridad:**
+    *   *Crítica / Alta:* Falla en módulo de Creación de Contactos (`CreateContact`) o fallo de seguridad en Autenticación de API (Atención Inmediata).
+    *   *Media:* Fallo en cálculo matemático de años bisiestos en Recordatorios (Prioridad Alta).
+    *   *Baja:* Excepciones de validación que retornan código HTTP incorrecto (Prioridad Normal).
+*   **Métricas:** Tasa de fallos por ejecución diaria (Pass/Fail Rate) en Integración Continua, y tiempo de ejecución del Test Suite (debe mantenerse por debajo de 5 segundos).
 
-### 3.2 Herramientas Tecnológicas
-| Herramienta | Propósito en el Proyecto |
-| :--- | :--- |
-| **PHPUnit 10.1** | Framework principal de ejecución de pruebas automatizadas. |
-| **SQLite (In-Memory)** | Entorno efímero de base de datos en RAM (ejecución ultrarrápida). |
-| **Mockery** | Simulación (Mocking) de dependencias externas (APIs, correos). |
-| **GitHub Actions** | Automatización CI/CD para bloqueos de Pull Requests. |
-
----
-
-## 4. Técnicas de Diseño Seleccionadas
-*   **Análisis de Valores Límite (Boundary Value Analysis):** Esencial para el módulo de Recordatorios. Se probarán fechas críticas (ej. 29 de febrero) para asegurar precisión temporal.
-*   **Partición de Equivalencia:** Para validar campos de texto y reglas de validación en la creación de contactos.
-*   **Validación de Excepciones (Negative Testing):** Forzar fallos intencionales (inyectando IDs inexistentes) para verificar que el sistema maneje el error controladamente.
-
----
-
-## 5. Criterios de Aceptación por Módulo
-*   **Módulo Recordatorios:** Precisión matemática del 100% en el cálculo de recurrencias, incluso simulando zonas horarias distintas a UTC.
-*   **Módulo Contactos:** Tiempo de ejecución de la prueba unitaria menor a `50 ms` usando la base de datos en memoria. Cero contaminación de datos.
-*   **Módulo Actividades:** Las excepciones por falta de integridad referencial deben ser interceptadas como mensajes controlados, nunca como un error fatal 500.
-*   **Módulo API REST:** Las pruebas deben cubrir los 30 endpoints oficiales (incluyendo *Addresses, Audit logs, Calls, Companies, Compliance, Conversations, Countries, Currencies, Debts, Documents, Genders, Gifts, Groups, Occupations, Photos, Relationships*). Toda petición debe cumplir los estándares JSON.
-
----
-
-## 6. Planificación y Gestión de Riesgos
-
-### 6.1 Cronograma (Hitos)
-*   **Sprint 1:** Análisis de arquitectura y elaboración formal de este Plan de Pruebas.
-*   **Sprint 2:** Automatización de scripts PHPUnit.
-*   **Sprint 3:** Integración con GitHub Actions y presentación de métricas finales.
-
-### 6.2 Gestión de Riesgos y Defectos
-| Riesgo Detectado | Impacto | Estrategia de Mitigación |
-| :--- | :--- | :--- |
-| **Lentitud por operaciones de disco** | Alto | Uso estricto de bases de datos en RAM (SQLite In-Memory). |
-| **Dependencia de servicios externos** | Medio | Uso de componentes `Mocks` para simular dependencias. |
-| **Regresiones por cambios futuros** | Alto | Ejecución automática bloqueante en CI/CD (GitHub Actions). |
-
-*   **Flujo de Defectos:** `Fallo detectado (PHPUnit)` → `Asignado a Tester` → `Refactorización` → `Verificado (Verde)` → `Cerrado`.
-
----
-
-## 7. Dependencias y Supuestos
-*   **Supuesto de Entorno:** Todas las pruebas asumen que la variable de entorno `APP_ENV` está estrictamente configurada como `testing`.
-*   **Dependencia Criptográfica:** Se asume que el hashing (BCRYPT) ha sido reducido a `4 rounds` en configuración para evitar cuellos de botella por CPU durante las pruebas masivas.
-*   **Aislamiento Externo:** Se asume el uso estricto de la librería `Mockery` para simular APIs de almacenamiento (AWS S3) o envío de correos.
-
----
-
-## 8. Aprobación
-*El presente plan ha sido elaborado bajo los más altos estándares de calidad, siendo revisado, validado y formalmente aprobado por:*
+## 6. Aprobación
+*El presente plan ha sido elaborado bajo el estándar exigido y validado formalmente por:*
 *   **QA Lead:** Piero Javier Bernahola Vilca
-*   **Equipo Suri:** Sebastian Diaz Ticona, Christian Henry Venero Guevara , Max Junior Soncco Mamani, Cristian Raul Saya Vargas
+*   **Equipo Suri:** Sebastian Diaz Ticona, Christian Henry Venero Guevara, Max Junior Soncco Mamani, Cristian Raul Saya Vargas
 *   **Evaluador Técnico / Profesor:** Ing. Robert Edison Arisaca Mamani
