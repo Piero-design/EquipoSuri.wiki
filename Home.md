@@ -45,7 +45,6 @@ Asimismo, el análisis del archivo `phpunit.xml` evidenció:
 
 El objetivo del equipo será fortalecer estratégicamente escenarios prioritarios y complementar validaciones relacionadas con:
 
-- casos negativos,
 - escenarios límite,
 - manejo de errores,
 - robustez funcional.
@@ -183,7 +182,7 @@ Asimismo, el equipo aplicará estrategias complementarias como:
 - *boundary testing*,
 - *equivalence partitioning*,
 - validación de excepciones,
-- casos negativos,
+- casos con valores límite,
 - análisis de regresiones.
 
 ## 8. Casos Prioritarios Iniciales
@@ -216,10 +215,10 @@ php artisan test
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Errores en cálculos de fechas | Alto | Casos límite y pruebas bisiestas |
+| Errores en cálculos de fechas | Alto | Casos límite y pruebas con años bisiestos |
 | Regresiones por cambios futuros | Alto | Ejecución automática CI/CD |
 | Cobertura insuficiente | Medio | Priorización basada en riesgo |
-| Validaciones incompletas | Alto | Escenarios negativos |
+| Validaciones incompletas | Alto | Análisis de Valores Límite (AVL)  |
 | Dependencias externas | Medio | Uso de mocks |
 
 ## 11. Métricas de Calidad
@@ -239,7 +238,7 @@ El análisis realizado evidencia que Monica CRM posee una arquitectura madura y 
 
 Sin embargo, existen oportunidades de fortalecimiento relacionadas con:
 
-- escenarios negativos,
+- escenarios de entradas de valores límite,
 - validaciones excepcionales,
 - *boundary testing*,
 - robustez ante entradas inválidas.
