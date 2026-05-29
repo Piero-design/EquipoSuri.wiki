@@ -1,4 +1,4 @@
-# Plan y Diseño de Pruebas Unitarias  - Monica CRM
+# 📝 Plan y Diseño de Pruebas Unitarias (IEEE 29119-3) - Monica CRM
 
 | Campo | Valor |
 | :--- | :--- |
@@ -9,7 +9,7 @@
 | **Curso** | Pruebas de Software |
 | **Repositorio** | [https://github.com/monicahq/monica](https://github.com/monicahq/monica) |
 
-
+> **Propósito:** Definir el enfoque, asignar recursos, traducir requisitos en condiciones de prueba y establecer las técnicas de diseño automatizado para verificar la lógica de negocio de Monica CRM.
 
 ---
 
@@ -47,43 +47,14 @@
 
 ---
 
-## 4. Trazabilidad a Requisitos
-La siguiente matriz rastrea los requerimientos críticos del CRM hacia sus Condiciones de Prueba de Diseño (CPD):
-
-| ID Requisito | Descripción del Requerimiento Crítico | Riesgo | Condición de Prueba (CPD) |
-| :--- | :--- | :--- | :--- |
-| **REQ-CON-01** | El sistema debe rechazar la creación de contactos sin campos obligatorios. | Alto | CPD-001 |
-| **REQ-CON-02** | El sistema debe asignar un Avatar automático si no hay foto subida. | Medio | CPD-002 |
-| **REQ-REM-01** | El sistema debe calcular el próximo aniversario de forma matemática exacta. | Alto | CPD-003, CPD-004 |
-| **REQ-ACT-01** | Una actividad no puede asociarse a un contacto borrado o inexistente. | Alto | CPD-005 |
-| **REQ-API-01** | La API REST debe denegar peticiones sin un Bearer Token válido. | Crítico | CPD-006 |
-| **REQ-API-02** | La API REST debe permitir operaciones CRUD en todos sus submódulos (*Contacts, Notes, Journal, Tags, Relationships, etc.*). | Alto | CPD-007 |
-
----
-
-## 5. Técnicas de Diseño Seleccionadas
+## 4. Técnicas de Diseño Seleccionadas
 *   **Análisis de Valores Límite (Boundary Value Analysis):** Esencial para el módulo de Recordatorios. Se probarán fechas críticas (ej. 29 de febrero) para asegurar precisión temporal.
 *   **Partición de Equivalencia:** Para validar campos de texto y reglas de validación en la creación de contactos.
 *   **Validación de Excepciones (Negative Testing):** Forzar fallos intencionales (inyectando IDs inexistentes) para verificar que el sistema maneje el error controladamente.
 
 ---
 
-## 6. Condiciones de Prueba (CPD)
-Definición de las condiciones técnicas que deben cumplirse durante la ejecución:
-
-| ID Condición (CPD) | Descripción del Escenario | Datos de prueba requeridos | Cobertura esperada |
-| :--- | :--- | :--- | :--- |
-| **CPD-001** | Validar fallo al omitir nombre del Contacto | Array de creación con llave `'name' => null` | Excepción de Validación |
-| **CPD-002** | Validar asignador de Avatares | Instancia de Contacto sin campo fotográfico | Función de Generación |
-| **CPD-003** | Cálculo de evento en Año Bisiesto | Fecha de nacimiento seteada en `2024-02-29` | Algoritmos de Fecha |
-| **CPD-004** | Intento de agendar evento en el pasado | Rango de fecha negativo (ej. año 1990) | Límite inferior de fechas |
-| **CPD-005** | Asociación de Actividad inválida | ID de Contacto falso (ej. `ID=99999`) | Llave foránea nula |
-| **CPD-006** | Acceso a endpoints de la API sin Token Bearer | Petición HTTP a `/api/contacts` sin cabecera de Autorización | Respuesta HTTP 401 Unauthorized |
-| **CPD-007** | Creación y lectura de registros masivos vía API | Payload JSON válido iterando sobre los 30 módulos (`/api/activities`, `/api/notes`, `/api/tasks`, etc.) | Códigos HTTP 200 (Lectura) y 201 (Creación) |
-
----
-
-## 7. Criterios de Aceptación por Módulo
+## 5. Criterios de Aceptación por Módulo
 *   **Módulo Recordatorios:** Precisión matemática del 100% en el cálculo de recurrencias, incluso simulando zonas horarias distintas a UTC.
 *   **Módulo Contactos:** Tiempo de ejecución de la prueba unitaria menor a `50 ms` usando la base de datos en memoria. Cero contaminación de datos.
 *   **Módulo Actividades:** Las excepciones por falta de integridad referencial deben ser interceptadas como mensajes controlados, nunca como un error fatal 500.
@@ -91,14 +62,14 @@ Definición de las condiciones técnicas que deben cumplirse durante la ejecuci�
 
 ---
 
-## 8. Planificación y Gestión de Riesgos
+## 6. Planificación y Gestión de Riesgos
 
-### 8.1 Cronograma (Hitos)
+### 6.1 Cronograma (Hitos)
 *   **Sprint 1:** Análisis de arquitectura y elaboración formal de este Plan de Pruebas.
-*   **Sprint 2:** Automatización de scripts PHPUnit (Condiciones CPD-001 a CPD-005).
+*   **Sprint 2:** Automatización de scripts PHPUnit.
 *   **Sprint 3:** Integración con GitHub Actions y presentación de métricas finales.
 
-### 8.2 Gestión de Riesgos y Defectos
+### 6.2 Gestión de Riesgos y Defectos
 | Riesgo Detectado | Impacto | Estrategia de Mitigación |
 | :--- | :--- | :--- |
 | **Lentitud por operaciones de disco** | Alto | Uso estricto de bases de datos en RAM (SQLite In-Memory). |
@@ -109,15 +80,15 @@ Definición de las condiciones técnicas que deben cumplirse durante la ejecuci�
 
 ---
 
-## 9. Dependencias y Supuestos
+## 7. Dependencias y Supuestos
 *   **Supuesto de Entorno:** Todas las pruebas asumen que la variable de entorno `APP_ENV` está estrictamente configurada como `testing`.
 *   **Dependencia Criptográfica:** Se asume que el hashing (BCRYPT) ha sido reducido a `4 rounds` en configuración para evitar cuellos de botella por CPU durante las pruebas masivas.
 *   **Aislamiento Externo:** Se asume el uso estricto de la librería `Mockery` para simular APIs de almacenamiento (AWS S3) o envío de correos.
 
 ---
 
-## 10. Aprobación
+## 8. Aprobación
 *El presente plan ha sido elaborado bajo los más altos estándares de calidad, siendo revisado, validado y formalmente aprobado por:*
 *   **QA Lead:** Piero Javier Bernahola Vilca
-*   **Equipo Suri:** Sebastian Diaz Ticona, Christian Henry Venero Guevara, Max Junior Soncco Mamani, Cristian Raul Saya Vargas
+*   **Equipo Suri:** Sebastian Diaz Ticona, Christian Henry Venero Guevara , Max Junior Soncco Mamani, Cristian Raul Saya Vargas
 *   **Evaluador Técnico / Profesor:** Ing. Robert Edison Arisaca Mamani
