@@ -1,4 +1,4 @@
-# 📝 Plan y Diseño de Pruebas Unitarias (IEEE 29119-3) - Monica CRM
+# Plan y Diseño de Pruebas Unitarias  - Monica CRM
 
 | Campo | Valor |
 | :--- | :--- |
@@ -9,7 +9,7 @@
 | **Curso** | Pruebas de Software |
 | **Repositorio** | [https://github.com/monicahq/monica](https://github.com/monicahq/monica) |
 
-> **Propósito:** Definir el enfoque, asignar recursos, traducir requisitos en condiciones de prueba y establecer las técnicas de diseño automatizado para verificar la lógica de negocio de Monica CRM.
+
 
 ---
 
