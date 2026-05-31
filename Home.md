@@ -18,11 +18,11 @@ El presente proyecto tiene como objetivo analizar, evaluar y fortalecer la calid
 
 Descripción general de Monica CRM, arquitectura, tecnologías utilizadas, módulos principales y justificación de selección.
 
-### 🧪 Plan de Pruebas Unitarias
+### Plan de Pruebas Unitarias
 
 Definición del alcance, estrategia, herramientas, entorno de pruebas y módulos priorizados para la ejecución de pruebas unitarias.
 
-### 📋 Gestión del Proyecto
+### Gestión del Proyecto
 
 Seguimiento de actividades mediante GitHub Projects utilizando un tablero Kanban para la planificación y control de tareas.
 
@@ -34,15 +34,15 @@ https://github.com/monicahq/monica
 
 ### Repositorio del Equipo
 
-[Agregar enlace de su fork]
+https://github.com/Piero-design/EquipoSuri
 
 ### GitHub Pages
 
-[Agregar enlace de GitHub Pages]
+https://piero-design.github.io/EquipoSuri/
 
 ### GitHub Project
 
-[Agregar enlace del tablero]
+https://github.com/users/Piero-design/projects/1
 
 ## Objetivo General
 
