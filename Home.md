@@ -14,7 +14,7 @@ El presente proyecto tiene como objetivo analizar, evaluar y fortalecer la calid
 
 ## Documentación
 
-### 📖 Presentación del Proyecto
+### Presentación del Proyecto
 
 Descripción general de Monica CRM, arquitectura, tecnologías utilizadas, módulos principales y justificación de selección.
 
