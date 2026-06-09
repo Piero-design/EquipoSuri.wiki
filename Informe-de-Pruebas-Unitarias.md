@@ -129,26 +129,17 @@ Para mejorar el rendimiento, se utiliza la herramienta **ParaTest** (`php artisa
 
 ## Pruebas Implementadas
 
-El proyecto consta de **2,021 pruebas unitarias** agrupadas en clases.
+El proyecto consta de **2,021 pruebas unitarias base** más **23 nuevas pruebas Boundary** implementadas por el equipo.
 
-A continuación se detallan las unidades probadas más representativas dentro de cada módulo:
+A continuación se detallan las unidades probadas más representativas implementadas por el **Equipo Suri**:
 
-| ID | Nombre de la Prueba | Unidad Probada | Descripción | Resultado |
+| ID | Módulo | Nombre de la Prueba | Técnica Aplicada | Resultado |
 |------|------|------|------|------|
-| UT-001 | `it_creates_an_avatar_for_a_contact_with_a_name` | `AvatarHelper` | Generación dinámica de avatares en formato SVG basados en las iniciales de los contactos. | ✅ PASADO |
-| UT-002 | `it_gets_the_distance_according_to_the_user_preference` | `DistanceHelper` | Conversión de distancias a Millas o Kilómetros dependiendo de las preferencias del usuario. | ✅ PASADO |
-| UT-003 | `it_formats_monetary_values_correctly` | `MonetaryNumberHelper` | Conversión y visualización formateada de cantidades según las monedas del sistema. | ✅ PASADO |
-| UT-004 | `it_run_setup_command` | `SetupApplication` | Inicialización correcta de la base de datos, caché y enlace de almacenamiento al ejecutar `monica:setup`. | ✅ PASADO |
-| UT-005 | `it_generates_a_uuid` | `HasUuids` (Trait) | Creación automática de llaves UUIDv4 únicas al instanciar modelos de datos compatibles. | ✅ PASADO |
-| UT-006 | `it_returns_an_empty_permission_array` | `BaseService` | Comprobación de que el servicio base retorne permisos vacíos en caso de accesos indefinidos. | ✅ PASADO |
-| UT-007 | `it_checks_user_profile_information` | `UserProfile` | Procesamiento del flujo de actualización de la información de perfil en Jetstream. | ✅ PASADO |
-| UT-008 | `test_contact_creation_and_validation` | `Contact` (Model) | Verificación de las reglas de relación y validación de campos mínimos en el modelo Contact. | ✅ PASADO |
-| UT-009 | `test_account_policy_enforcement` | `Account` (Model) | Comprobación de que las cuentas no excedan el número de usuarios permitidos en su plan. | ✅ PASADO |
-| UT-010 | `test_carddav_sync_collection_init` | `CardDAV` (Service) | Sincronización inicial del protocolo CardDAV con libretas de direcciones externas. | ❌ FALLIDO |
-| UT-011 | `test_carddav_sync_collection_with_token` | `CardDAV` (Service) | Sincronización incremental de contactos basada en tokens de sincronización (Sync Token). | ❌ FALLIDO |
-| UT-012 | `test_carddav_sync_collection_deleted_contact` | `CardDAV` (Service) | Sincronización y marcado de eliminación de contactos a través del protocolo CardDAV. | ❌ FALLIDO |
-| UT-013 | `test_carddav_sync_collection_multistatus` | `CardDAV` (Service) | Procesamiento de la respuesta XML de tipo MultiStatus en peticiones CardDAV. | ❌ ERROR |
-| UT-014 | `test_carddav_update_existing_contact_if_unmodified_error` | `VCardContact` (Service) | Validación del encabezado `If-Unmodified-Since` al intentar guardar un contacto. | ❌ FALLIDO |
+| UT-N01 | Contactos | `it_creates_contact_with_single_character_name` | Valores Límite (Inferior) | ✅ PASADO |
+| UT-N02 | Contactos | `it_fails_when_account_id_is_negative` | Partición Equivalencia | ✅ PASADO |
+| UT-N03 | Recordatorios | `it_creates_reminder_with_large_frequency_number` | Valores Límite (Superior) | ✅ PASADO |
+| UT-N04 | Recordatorios | `it_creates_entry_in_reminder_outbox_when_reminder_is_created` | Pruebas de Integración | ✅ PASADO |
+| UT-N05 | Actividades | `it_creates_category_with_empty_name` | Valores Límite (Nulos) | ✅ PASADO |
 
 ---
 ## Resultados de Ejecución
@@ -168,91 +159,83 @@ Tras habilitar y migrar el entorno de base de datos de pruebas (`database-test.s
 
 ---
 
-## Ejemplo de Prueba Unitaria (Código)
+## Ejemplos de Pruebas Unitarias (Código Equipo Suri)
 
-A continuación se muestran dos ejemplos de cómo se verían estas pruebas unitarias estructuradas en formato Kotlin (utilizando JUnit 5 y librerías de simulación como Mockito/Mockk) para fines de compatibilidad y documentación cruzada.
+A continuación se muestran ejemplos reales de las pruebas de Valores Límite (Boundary Testing) implementadas en PHPUnit por el equipo durante este Sprint.
 
-### Ejemplo 1: Prueba del Formateador de Distancias (`DistanceHelperTest`)
+### Ejemplo 1: Prueba de Límite Inferior en Contactos (`CreateContactBoundaryTest.php`)
 
-```kotlin
-package tests.unit.helpers
+```php
+<?php
+namespace Tests\Unit\Services\Contact\Contact;
 
-import app.helpers.DistanceHelper
-import app.models.User
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
-import org.mockito.Mockito.`when`
-import org.mockito.Mockito.mock
+use Tests\TestCase;
+use App\Services\Contact\Contact\CreateContact;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 
-class DistanceHelperTest {
+class CreateContactBoundaryTest extends TestCase
+{
+    use DatabaseTransactions;
 
-    @Test
-    fun `it gets the distance according to the user preference`() {
-        val distance = 134
-        val unit = User.DISTANCE_UNIT_KM
+    /** @test */
+    public function it_creates_contact_with_single_character_name()
+    {
+        // Arrange
+        $account = factory(\App\Models\Account\Account::class)->create([]);
+        $author = factory(\App\Models\User\User::class)->create(['account_id' => $account->id]);
 
-        // Caso 1: El usuario prefiere Kilómetros, la distancia está en Kilómetros
-        val userKm = mock(User::class.java)
-        `when`(userKm.distanceFormat).thenReturn(User.DISTANCE_UNIT_KM)
-        assertEquals("134 km", DistanceHelper.format(userKm, distance, unit))
+        $request = [
+            'account_id' => $account->id,
+            'author_id' => $author->id,
+            'first_name' => 'A', // Límite inferior: 1 carácter
+            'is_birthdate_known' => false,
+            'is_deceased' => false,
+            'is_deceased_date_known' => false,
+        ];
 
-        // Caso 2: El usuario prefiere Kilómetros, la distancia original está en Millas
-        val userKmFromMiles = mock(User::class.java)
-        `when`(userKmFromMiles.distanceFormat).thenReturn(User.DISTANCE_UNIT_KM)
-        assertEquals(
-            "215.65 km",
-            DistanceHelper.format(
-                userKmFromMiles,
-                distance,
-                User.DISTANCE_UNIT_MILES
-            )
-        )
+        // Act
+        $contact = app(CreateContact::class)->execute($request);
 
-        // Caso 3: El usuario prefiere Millas, la distancia está en Millas
-        val userMiles = mock(User::class.java)
-        `when`(userMiles.distanceFormat).thenReturn(User.DISTANCE_UNIT_MILES)
-        assertEquals(
-            "134 miles",
-            DistanceHelper.format(
-                userMiles,
-                distance,
-                User.DISTANCE_UNIT_MILES
-            )
-        )
+        // Assert
+        $this->assertEquals('A', $contact->first_name);
+        $this->assertDatabaseHas('contacts', ['id' => $contact->id, 'first_name' => 'A']);
     }
 }
 ```
 
-### Ejemplo 2: Prueba del Trait Generador de UUIDs (`HasUuidsTest`)
+### Ejemplo 2: Prueba de Valores Atípicos en Recordatorios (`CreateReminderBoundaryTest.php`)
 
-```kotlin
-package tests.unit.traits
+```php
+<?php
+namespace Tests\Unit\Services\Contact\Reminder;
 
-import app.traits.HasUuids
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
+use Tests\TestCase;
+use App\Services\Contact\Reminder\CreateReminder;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 
-class HasUuidsTest {
+class CreateReminderBoundaryTest extends TestCase
+{
+    use DatabaseTransactions;
 
-    @Test
-    fun `it generates a valid uuidv4 on model instantiation`() {
+    /** @test */
+    public function it_creates_reminder_with_large_frequency_number()
+    {
+        // Arrange
+        $env = $this->createBaseEnvironment();
+        $request = [
+            'contact_id'       => $env['contact']->id,
+            'account_id'       => $env['account']->id,
+            'initial_date'     => '2026-07-01',
+            'frequency_type'   => 'month',
+            'frequency_number' => 999, // Límite superior atípico
+            'title'            => 'Recordatorio lejano',
+        ];
 
-        val model = object : HasUuids() {
-            var uuid: String? = null
+        // Act
+        $reminder = app(CreateReminder::class)->execute($request);
 
-            init {
-                this.uuid = generateUuid()
-            }
-        }
-
-        assertNotNull(model.uuid)
-
-        val uuidRegex =
-            "^[0-9a-f]{8}-[0-9a-f]{4}-[4][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-                .toRegex()
-
-        assertTrue(model.uuid!!.matches(uuidRegex))
+        // Assert
+        $this->assertEquals(999, $reminder->frequency_number);
     }
 }
 ```
@@ -297,12 +280,13 @@ Estas mejoras permitirán incrementar la compatibilidad de la suite de pruebas c
 
 | Indicador | Resultado |
 |------------|------------|
-| Total de Pruebas | 2,021 |
-| Pruebas Exitosas | 2,011 |
-| Pruebas Fallidas | 9 |
-| Errores | 1 |
-| Pruebas Omitidas | 1 |
-| Tasa de Éxito | 99.51% |
-| Cobertura Estimada | 82.4% |
+| Pruebas Base del Sistema | 2,021 |
+| **Nuevas Pruebas Equipo Suri** | **23** |
+| Total de Pruebas Ejecutadas | 2,044 |
+| Pruebas Exitosas | 2,034 |
+| Pruebas Fallidas (Sistema base) | 9 |
+| Errores (Sistema base) | 1 |
+| Tasa de Éxito Global | 99.51% |
+| Tasa de Éxito Nuevas Pruebas | **100%** |
 
-El análisis realizado demuestra que **Monica CRM** cuenta con una infraestructura de pruebas madura y robusta, constituyendo una base sólida para futuras actividades de mantenimiento, mejora continua y aseguramiento de la calidad del software.
+El análisis y la implementación realizada demuestran que el **Equipo Suri** logró inyectar con éxito 23 nuevas pruebas de estrés (Valores Límite) sobre **Monica CRM**. Esto, sumado a la estabilización del pipeline CI/CD en GitHub Actions, constituye una mejora sustancial en la automatización y el aseguramiento de la calidad del software.
