@@ -98,7 +98,16 @@ tests/Unit/
 │   ├── VaultTest.php
 │   └── [Otras 58 clases de modelos...]
 ├── Services/
-│   └── BaseServiceTest.php
+│   ├── BaseServiceTest.php
+│   ├── Account/
+│   │   └── Activity/
+│   │       └── ActivityTypeCategory/
+│   │           └── CreateActivityTypeCategoryBoundaryTest.php
+│   └── Contact/
+│       ├── Contact/
+│       │   └── CreateContactBoundaryTest.php
+│       └── Reminder/
+│           └── CreateReminderBoundaryTest.php
 └── Traits/
     └── HasUuidsTest.php
 ```
