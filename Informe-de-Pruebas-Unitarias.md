@@ -44,59 +44,15 @@ A continuación se presenta la estructura jerárquica de la carpeta `tests/Unit/
 
 ```text
 tests/Unit/
-├── Actions/
-│   ├── AttemptToAuthenticateWebauthnTest.php
-│   └── Jetstream/
-│       └── UserProfileTest.php
-├── Commands/
-│   ├── GetVersionTest.php
-│   ├── SetupCommandTest.php
-│   ├── SetupDocumentationTest.php
-│   ├── WaitForDbTest.php
-│   └── Scheduling/
-│       └── CronEventTest.php
 ├── Controllers/
-│   ├── ApiControllerTest.php
-│   ├── GatesTest.php
-│   └── Auth/
-│       └── ViewHelpers/
-│           └── AcceptInvitationShowViewHelperTest.php
-├── Domains/
+│   ├── Account/
+│   ├── Auth/
 │   ├── Contact/
-│   │   └── DAV/
-│   │       └── Services/
-│   │           ├── CardDAVTest.php
-│   │           └── VCardContactTest.php
-│   ├── Settings/
-│   └── Vault/
+│   └── Settings/
+├── Events/
 ├── Helpers/
-│   ├── AvatarHelperTest.php
-│   ├── CollectionHelperTest.php
-│   ├── ContactCardHelperTest.php
-│   ├── ContactReminderHelperTest.php
-│   ├── DateHelperTest.php
-│   ├── DistanceHelperTest.php
-│   ├── FileHelperTest.php
-│   ├── GoalHelperTest.php
-│   ├── ImportantDateHelperTest.php
-│   ├── MapHelperTest.php
-│   ├── MonetaryNumberHelperTest.php
-│   ├── NameHelperTest.php
-│   ├── PaginatorHelperTest.php
-│   ├── PostHelperTest.php
-│   ├── SignupHelperTest.php
-│   ├── SliceOfLifeHelperTest.php
-│   ├── StorageHelperTest.php
-│   ├── UserHelperTest.php
-│   ├── VaultHelperTest.php
-│   ├── WallpaperHelperTest.php
-│   └── WikipediaHelperTest.php
+├── Jobs/
 ├── Models/
-│   ├── AccountTest.php
-│   ├── ContactTest.php
-│   ├── UserTest.php
-│   ├── VaultTest.php
-│   └── [Otras 58 clases de modelos...]
 ├── Services/
 │   ├── BaseServiceTest.php
 │   ├── Account/
@@ -109,7 +65,6 @@ tests/Unit/
 │       └── Reminder/
 │           └── CreateReminderBoundaryTest.php
 └── Traits/
-    └── HasUuidsTest.php
 ```
 
 ---
