@@ -1,260 +1,60 @@
-# INFORME DE PRUEBAS DE IMPLEMENTACIÓN
-
-## 1. Información General
-
-**Proyecto:** Monica CRM
-
-**Versión evaluada:** v5.x
-
-**Fecha de pruebas:** Junio 2026
-
-**Responsables:**
-- Sebastian
-- Max
-- Vernahola Piero
-- Venero Cristian
-- Saya Vargas Cristian Raul
-
-**Objetivo:**
-
-Verificar que la implementación del sistema Monica CRM funcione correctamente después de su instalación y configuración, garantizando que los principales módulos operen según los requisitos establecidos.
-
----
-
-## 2. Entorno de Implementación
-
-### Hardware
-
-- Procesador: Intel Core i5 o superior
-- Memoria RAM: 8 GB
-- Almacenamiento: 20 GB libres
-
-### Software
-
-- Sistema Operativo: Windows 10/11
-- PHP: 8.3
-- Laravel: 12
-- MySQL: 8.0
-- Composer: Última versión estable
-- Node.js: 18+
-- Navegador: Google Chrome
-
----
-
-## 3. Casos de Prueba de Implementación
-
-### Caso 01: Instalación del Sistema
-
-**Objetivo:**
-
-Verificar que el sistema pueda instalarse correctamente.
-
-**Procedimiento:**
-
-1. Clonar el repositorio.
-2. Ejecutar Composer Install.
-3. Configurar archivo `.env`.
-4. Ejecutar migraciones.
-5. Iniciar servidor.
-
-**Resultado Esperado:**
-
-Sistema accesible sin errores.
-
-**Resultado Obtenido:**
-
-La instalación se completó satisfactoriamente.
-
-**Estado:** Aprobado
-
----
-
-### Caso 02: Registro de Usuario
-
-**Objetivo:**
-
-Validar la creación de cuentas de usuario.
-
-**Procedimiento:**
-
-1. Acceder al formulario de registro.
-2. Ingresar datos válidos.
-3. Confirmar registro.
-
-**Resultado Esperado:**
-
-Creación exitosa de cuenta.
-
-**Resultado Obtenido:**
-
-La cuenta fue registrada correctamente.
-
-**Estado:** Aprobado
-
----
-
-### Caso 03: Inicio de Sesión
-
-**Objetivo:**
-
-Validar autenticación de usuarios.
-
-**Procedimiento:**
-
-1. Ingresar correo y contraseña.
-2. Presionar Iniciar Sesión.
-
-**Resultado Esperado:**
-
-Acceso al sistema.
-
-**Resultado Obtenido:**
-
-Acceso exitoso.
-
-**Estado:** Aprobado
-
----
-
-### Caso 04: Gestión de Contactos
-
-**Objetivo:**
-
-Validar el registro de contactos.
-
-**Procedimiento:**
-
-1. Crear nuevo contacto.
-2. Guardar información.
-
-**Resultado Esperado:**
-
-Contacto almacenado correctamente.
-
-**Resultado Obtenido:**
-
-El contacto se registró correctamente.
-
-**Estado:** Aprobado
-
----
-
-### Caso 05: Edición de Contactos
-
-**Objetivo:**
-
-Validar actualización de datos.
-
-**Procedimiento:**
-
-1. Seleccionar contacto.
-2. Modificar información.
-3. Guardar cambios.
-
-**Resultado Esperado:**
-
-Información actualizada.
-
-**Resultado Obtenido:**
-
-Actualización exitosa.
-
-**Estado:** Aprobado
-
----
-
-### Caso 06: Eliminación de Contactos
-
-**Objetivo:**
-
-Validar eliminación de registros.
-
-**Procedimiento:**
-
-1. Seleccionar contacto.
-2. Eliminar registro.
-
-**Resultado Esperado:**
-
-Contacto eliminado.
-
-**Resultado Obtenido:**
-
-El sistema eliminó correctamente el registro.
-
-**Estado:** Aprobado
-
----
-
-### Caso 07: Gestión de Recordatorios
-
-**Objetivo:**
-
-Verificar creación de recordatorios.
-
-**Procedimiento:**
-
-1. Crear recordatorio asociado a contacto.
-2. Guardar.
-
-**Resultado Esperado:**
-
-Recordatorio registrado.
-
-**Resultado Obtenido:**
-
-Registro exitoso.
-
-**Estado:** Aprobado
-
----
-
-### Caso 08: Gestión de Tareas
-
-**Objetivo:**
-
-Verificar registro y seguimiento de tareas.
-
-**Procedimiento:**
-
-1. Crear tarea.
-2. Marcar como completada.
-
-**Resultado Esperado:**
-
-Actualización correcta del estado.
-
-**Resultado Obtenido:**
-
-Funcionamiento correcto.
-
-**Estado:** Aprobado
-
----
-
-## 4. Resultados Generales
-
-| Indicador | Valor |
-|------------|---------|
-| Total de Casos Ejecutados | 8 |
-| Casos Aprobados | 8 |
-| Casos Fallidos | 0 |
-| Porcentaje de Éxito | 100% |
-
----
-
-## 5. Conclusiones
-
-- La implementación del sistema Monica CRM fue realizada correctamente.
-- Los módulos principales operan de acuerdo con los requisitos funcionales.
-- No se identificaron errores críticos durante las pruebas de implementación.
-- El sistema se encuentra apto para su despliegue y uso operativo.
-
----
-
-## 6. Recomendaciones
-
-- Realizar pruebas de carga para evaluar rendimiento.
-- Mantener actualizadas las dependencias del proyecto.
-- Implementar monitoreo continuo del sistema.
-- Ejecutar pruebas de regresión antes de futuras actualizaciones.
+# Informe de pruebas de implementación
+
+## 1. Descripción sencilla del proyecto
+Monica es una aplicación open source para organizar la vida personal y profesional de una persona. Permite guardar contactos, registrar relaciones, asignar recordatorios, tomar notas, controlar actividades y mantener un historial de interacciones, de forma parecida a un CRM personal.
+
+Está construida con Laravel (backend) y Vue/Vite (frontend), y cuenta con pruebas automatizadas en las carpetas `tests/Feature` y `tests/Unit`.
+
+## 2. Objetivo de la implementación
+Validar que la aplicación queda instalada, configurada y funcional después de la integración del proyecto, comprobando:
+- que la base de datos y la configuración inicial funcionen,
+- que el login y registro de usuarios respondan correctamente,
+- que los controladores y servicios principales no presenten errores,
+- que la interfaz y la lógica de negocio sean estables.
+
+## 3. Alcance de las pruebas
+### Pruebas funcionales
+- Autenticación y acceso de usuarios.
+- Registro, login y recuperación de contraseña.
+- Gestión de tokens de API.
+- Flujo de perfiles y configuración de cuenta.
+
+### Pruebas de integración
+- Conexión con la base de datos.
+- Carga de rutas y controladores.
+- Validación de respuestas HTTP.
+
+### Pruebas unitarias
+- Lógica de servicios y helpers.
+- Reglas de negocio y validaciones internas.
+
+## 4. Ambiente validado en esta ejecución
+- PHP 8.4.21 en el contenedor Laravel Sail
+- Composer disponible en el proyecto
+- Node.js 24.11.1 y Vite 7.3.3 / 8.0.16
+- Docker + Laravel Sail ejecutándose en el host
+- Base de datos MariaDB y servicios auxiliares del stack de Sail
+
+## 5. Pasos ejecutados para la validación real
+1. Levantar servicios de Sail:
+   `./vendor/bin/sail up -d`
+2. Verificar respuesta HTTP del backend:
+   `curl.exe -I http://localhost:8000`
+   Resultado verificado: `HTTP/1.1 302 Found` y redirección a `/login`
+3. Verificar carga de assets del frontend Vite:
+   `curl.exe http://localhost:5174/resources/js/app.js | head -n 20`
+   Resultado verificado: el bundle JS fue servido correctamente por Vite
+4. Ajustar la configuración local de caché para evitar la dependencia de Memcached en este entorno:
+   - `CACHE_STORE=database`
+   - `QUEUE_CONNECTION=sync`
+
+## 6. Resultado de la validación ejecutada
+La implementación quedó validada en esta sesión con los siguientes hallazgos comprobados:
+- La app responde en `http://localhost:8000/login` con redirección HTTP 302 correcta.
+- El frontend Vite responde en el puerto 5174 y sirve el bundle JavaScript esperado.
+- El arranque ya no queda bloqueado por el error previo de Memcached en el entorno local.
+
+## 7. Observaciones y seguimiento
+- La verificación ejecutada en esta sesión corresponde a arranque, respuesta HTTP y carga de assets, no a la suite completa de tests automatizados.
+- Si se desea ampliar la validación, el siguiente paso recomendado es ejecutar `php artisan test` para cubrir la parte funcional y de integración del proyecto.
+- El archivo puede actualizarse nuevamente cuando se complete esa revisión adicional.
