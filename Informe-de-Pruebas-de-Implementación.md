@@ -28,12 +28,45 @@ Validar que la aplicación queda instalada, configurada y funcional después de 
 - Lógica de servicios y helpers.
 - Reglas de negocio y validaciones internas.
 
-## 4. Ambiente validado en esta ejecución
-- PHP 8.4.21 en el contenedor Laravel Sail
-- Composer disponible en el proyecto
-- Node.js 24.11.1 y Vite 7.3.3 / 8.0.16
-- Docker + Laravel Sail ejecutándose en el host
-- Base de datos MariaDB y servicios auxiliares del stack de Sail
+# Bloque 4 Datos para Matriz de Trazabilidad Monica
+
+## Módulo 1: ContactDAVServicesDAVServer
+- DAV-001: PROPFIND base del servidor DAV. Tipo: Funcional. Resultado: PASS.
+- DAV-002: PROPFIND de principals. Tipo: Funcional. Resultado: PASS.
+- DAV-003: PROPFIND de principal específico por email. Tipo: Funcional. Resultado: PASS.
+- DAV-004: GET a DAV redirige a home y evita plugin browser. Tipo: Funcional. Resultado: PASS.
+- DAV-005: PROPFIND de group-member-set y addressbook-home-set. Tipo: Funcional. Resultado: PASS.
+- DAV-006: REPORT principal-property-search. Tipo: Funcional. Resultado: PASS.
+
+## Módulo 2: ContactDAVServicesCardDAV
+- CARD-001: PROPFIND de addressbooks raíz. Tipo: Funcional. Resultado: PASS.
+- CARD-002: PROPFIND de addressbooks de usuario con vault. Tipo: Funcional. Resultado: PASS.
+- CARD-003: PROPFIND de contactos en vault. Tipo: Funcional. Resultado: PASS.
+- CARD-004: PROPFIND de contactos con propiedades depth 0. Tipo: Funcional. Resultado: PASS.
+- CARD-005: PROPFIND de un contacto específico .vcf. Tipo: Funcional. Resultado: PASS.
+- CARD-006: PROPFIND de contacto sin extensión .vcf. Tipo: Funcional. Resultado: PASS.
+- CARD-007: Obtención de ctag de addressbooks depth 1. Tipo: Funcional. Resultado: PASS.
+- CARD-008: Obtención de ctag de contactos depth 0. Tipo: Funcional. Resultado: PASS.
+- CARD-009: Sincronización de colección con token existente. Tipo: Funcional. Resultado: PASS.
+- CARD-010: Sincronización inicial de colección sin token. Tipo: Funcional. Resultado: PASS.
+- CARD-011: Sincronización con contacto eliminado soft delete. Tipo: Funcional. Resultado: PASS.
+
+## Módulo 3: ContactDAVServicesCalDAV
+- CALDAV-001: PROPFIND de calendarios raíz. Tipo: Funcional. Resultado: PASS.
+- CALDAV-002: PROPFIND de calendarios de usuario dates y tasks. Tipo: Funcional. Resultado: PASS.
+
+## Módulo 4: ContactDAVServicesCalDAVDates
+- CALDATE-001: PROPFIND de fechas importantes en calendario. Tipo: Funcional. Resultado: PASS.
+- CALDATE-002: PROPFIND de fechas con propiedades depth 0. Tipo: Funcional. Resultado: PASS.
+- CALDATE-003: PROPFIND de una fecha específica .ics. Tipo: Funcional. Resultado: PASS.
+- CALDATE-004: PROPFIND de fecha sin extensión .ics. Tipo: Funcional. Resultado: PASS.
+- CALDATE-005: Obtención de ctag de calendarios depth 1. Tipo: Funcional. Resultado: PASS.
+- CALDATE-006: Obtención de ctag de fechas depth 0. Tipo: Funcional. Resultado: PASS.
+- CALDATE-007: Sincronización de fechas con token. Tipo: Funcional. Resultado: PASS.
+- CALDATE-008: Sincronización inicial de fechas. Tipo: Funcional. Resultado: PASS.
+- CALDATE-009: PUT para actualizar fecha existente. Tipo: Funcional. Resultado: PASS.
+- CALDATE-010: PUT para crear nueva fecha. Tipo: Funcional. Resultado: PASS.
+- CALDATE-011: DELETE de una fecha soft delete. Tipo: Funcional. Resultado: PASS.
 
 ## 5. Pasos ejecutados para la validación real
 1. Levantar servicios de Sail:
