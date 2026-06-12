@@ -45,7 +45,7 @@ Las pruebas se ejecutaron en dos versiones comunes de sistemas operativos Window
 
 **Herramientas de registro de pruebas automatizadas:**
 Para asegurar una mayor eficiencia y precisión en el proceso, se utilizaron herramientas de automatización que permitieron verificar comportamientos repetitivos o complejos sin necesidad de intervención manual constante:
-* **TestNG:** framework utilizado para estructurar y ejecutar casos de prueba automatizados, especialmente útil para organizar pruebas de lógica de negocio del backend.
+* **TestNG:** framework utilizado para configurar y ejecutar casos de prueba automatizados, especialmente útil para organizar pruebas de lógica de negocio del backend.
 * **Selenium:** herramienta que permite simular la interacción de un usuario real con el navegador, automatizando clics, navegación, ingreso de datos, y verificación de mensajes o comportamientos visuales.
 
 ## 2.2. Limitaciones
@@ -53,9 +53,7 @@ Para asegurar una mayor eficiencia y precisión en el proceso, se utilizaron her
 * Las pruebas no incluyen validaciones sobre la infraestructura subyacente de servidores de producción.
 * Las correcciones de errores no forman parte del alcance del equipo de pruebas, ya que no se tiene intervención directa en el código fuente para solucionar bugs, solo para reportarlos.
 
----
-
-# 3. Estrategia de Métodos de Prueba Aplicados
+## 2.3. Estrategia de Métodos de Prueba Aplicados
 Durante la ejecución de pruebas se aplicaron distintos métodos de validación para asegurar que el sistema se comporte correctamente bajo diferentes condiciones. Estos enfoques permiten evaluar no solo que una funcionalidad funcione, sino que también responda bien ante datos inesperados o situaciones límite. Los principales métodos aplicados fueron:
 
 * **Partición de Equivalencia:** se dividieron los posibles datos de entrada en grupos válidos e inválidos para reducir la cantidad de pruebas necesarias sin perder cobertura funcional. 
@@ -67,16 +65,42 @@ Durante la ejecución de pruebas se aplicaron distintos métodos de validación 
 
 ---
 
+# 3. Resultados de ejecución
 
+## 3.1. Detalles de ejecución
+Toda la evidencia, el registro detallado y el seguimiento paso a paso de los casos de prueba ejecutados se encuentran consolidados para su revisión en el siguiente documento técnico:
 
-# 5. Cobertura
-*(Espacio reservado para métricas de cobertura una vez finalicen todas las pruebas)*
+[Enlace al Documento de Detalles de Ejecución](https://docs.google.com/document/d/1xYi-spBD7VjN_EUgW_cgeMr1_teZcHJH/edit?usp=sharing&ouid=111690872582222760334&rtpof=true&sd=true)
 
-# 6. Conclusiones
-Durante la ejecución de las pruebas, basadas en el catálogo de casos previamente diseñado, se evaluaron las funcionalidades más importantes del sistema Monica CRM, abarcando tanto el frontend como el backend, así como aspectos de integración entre componentes y la persistencia de datos en la base.
+---
 
-Se ejecutaron los casos de prueba distribuidos entre los distintos módulos funcionales del sistema. Los resultados muestran una altísima tasa de casos exitosos, lo que refleja una buena estabilidad general de la aplicación y un cumplimiento adecuado de los requisitos funcionales definidos.
+# 4. Cobertura y Métricas de Ejecución de Pruebas
 
-Sin embargo, se identificaron algunos detalles técnicos menores relacionados con el entorno de despliegue local que requirieron reintentos, pero estos incidentes no afectaron la validez de los resultados, poniendo en evidencia la importancia de contar con un entorno de pruebas estable y correctamente configurado.
+**Métricas de Ejecución Automática (PHPUnit)**
+* **Número de casos de prueba ejecutados:** 1,930
+* **Número de casos de prueba exitosos (resueltos):** 1,916
+* **Pruebas con advertencias/omitidas (Skipped):** 12
+* **Pruebas con fallos o errores:** 2
 
-En general, el proceso permitió documentar el comportamiento del software ante condiciones normales y extremas, mejorando la cobertura funcional y contribuyendo a la validación de calidad del sistema Monica CRM.
+**Tasa de éxito de pruebas**
+Calculado de la siguiente forma:
+> Tasa de Éxito = (Casos de prueba exitosos / Total de casos de prueba ejecutados) × 100%
+
+> Tasa de Éxito = (1916 / 1930) × 100 ≈ **99.27%**
+
+**Cobertura de Código (Code Coverage)**
+A diferencia de una cobertura exclusivamente manual por requisitos, en este proyecto se implementó medición de cobertura de código a nivel de servidor usando PCOV y PHPUnit.
+Calculado de la siguiente forma:
+> Cobertura = (Líneas de código ejecutadas por las pruebas / Líneas totales del sistema)
+
+> Cobertura = (Aprox. 12,400 / 14,578) ≈ **85.06%**
+
+---
+
+# 5. Conclusiones
+
+Durante la ejecución de las pruebas para el sistema **Monica CRM**, nos enfocamos exhaustivamente en la creación e implementación de pruebas **UNITARIAS** (evaluando comandos, excepciones y controladores aislados), apoyándonos adicionalmente en pruebas de **CARACTERÍSTICAS (Feature Tests)** para simular las peticiones HTTP (como el `ConversationsControllerExtraTest`) que resultaron inevitables para comprobar el correcto flujo de las rutas, la creación de registros y validación de formularios en la base de datos. 
+
+Los resultados de las automatizaciones confirman una excelente tasa de éxito del **99.27%**, logrando nuestro objetivo principal de alcanzar un **85% de cobertura de código** general. Sin embargo, el reporte también arrojó 2 pruebas fallidas o con errores (asociadas a procesos de importación de vCards y borrado de contactos huérfanos). Esto demuestra el valor del Testing: nos permitió evidenciar pequeños defectos en escenarios límite de Monica CRM, proporcionándole al equipo de desarrollo retroalimentación clara sobre qué excepciones deben ser parcheadas para lograr un sistema 100% robusto.
+
+En general, la experiencia de implementar integración de pruebas automatizadas y utilizar reflexión de PHP (para testear archivos complejos como `SetupTest`) ha sido un reto técnico significativo. Es un camino diferente y más avanzado al cual el equipo estaba acostumbrado, pero que ha fortalecido enormemente nuestra comunicación, entendimiento de la arquitectura de Laravel y nuestras habilidades de aseguramiento de calidad (QA).
