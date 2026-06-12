@@ -111,7 +111,7 @@ Cliente DAV ← Servidor DAV ← Servicios de Dominio ← Base de Datos
 
 | Parámetro | Configuración |
 |------------|------------|
-| Sistema Operativo | Linux |
+| Sistema Operativo | Windows |
 | PHP | 8.3+ |
 | Laravel | 12.x |
 | Base de Datos | SQLite |
