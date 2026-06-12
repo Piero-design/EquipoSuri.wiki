@@ -1,4 +1,4 @@
-# Informe de Resultados de Pruebas de Integración
+# Informe de Pruebas de Integración
 ## Monica Personal Relationship Manager
 
 # Bloque 1: Encabezado y Metadata Ejecutiva
