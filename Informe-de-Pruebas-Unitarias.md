@@ -23,10 +23,10 @@ Garantizar la integridad de las relaciones, reglas de negocio internas y mutador
 Asegurar que las conversiones monetarias, generadores de UUIDs, formateadores de fechas y validadores operen de forma correcta.
 
 ### Controladores y API (`Controllers`)
-Validar el correcto flujo de las peticiones HTTP, validación de formularios y la persistencia de datos (ej. Módulo de Conversaciones).
+Validar el correcto flujo de las peticiones HTTP, seguridad de puertas de enlace (Gates), respuestas de ayuda y persistencia de datos en formularios.
 
 ### Comandos Artisan (`Commands`)
-Probar el comportamiento de comandos clave de inicialización (`SetupTest`), generación de datos y actualización del sistema.
+Probar el comportamiento de comandos clave de inicialización y actualización del sistema (como la propagación de datos controlada).
 
 ### Servicios de Sincronización e Integración (`Domains/DAV`)
 Verificar el correcto funcionamiento del protocolo de libreta de direcciones CardDAV y CalDAV.
@@ -35,19 +35,34 @@ Verificar el correcto funcionamiento del protocolo de libreta de direcciones Car
 
 ## Estructura de Carpetas
 
-A continuación se presenta la estructura jerárquica de la carpeta `tests/`, destacando las áreas donde se inyectaron las nuevas pruebas del equipo.
+A continuación se presenta la estructura jerárquica de la carpeta `tests/`, donde se alojan todas las pruebas unitarias e integración del proyecto, destacando las áreas intervenidas.
 
 ```text
 tests/
 ├── Feature/
-│   └── ConversationsControllerExtraTest.php  <-- (Nuevo)
+│   └── ConversationsControllerExtraTest.php
 ├── Unit/
 │   ├── Commands/
-│   │   └── SetupTestExtraTest.php            <-- (Nuevo)
-│   ├── Exceptions/
+│   │   └── SetupTestExtraTest.php
+│   ├── Controllers/
+│   │   ├── Account/
+│   │   ├── Auth/
+│   │   ├── Contact/
+│   │   └── Settings/
+│   ├── Events/
+│   ├── Helpers/
+│   ├── Jobs/
+│   ├── Models/
 │   ├── Services/
+│   │   ├── BaseServiceTest.php
+│   │   ├── Account/
+│   │   │   └── Activity/
+│   │   │       └── ActivityTypeCategory/
+│   │   │           └── CreateActivityTypeCategoryBoundaryTest.php
 │   │   └── Contact/
-│   │       ├── Contact/CreateContactBoundaryTest.php
-│   │       └── Reminder/CreateReminderBoundaryTest.php
+│   │       ├── Contact/
+│   │       │   └── CreateContactBoundaryTest.php
+│   │       └── Reminder/
+│   │           └── CreateReminderBoundaryTest.php
 │   └── Traits/
-│       └── TraitsExtraTest.php               <-- (Modificado/Reparado)
+│       └── TraitsExtraTest.php
