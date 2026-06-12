@@ -1,658 +1,762 @@
-# Informe de Pruebas de Integración
-## Monica Personal Relationship Manager
+# PLAN DE PRUEBAS DE INTEGRACIÓN
 
-# Bloque 1: Encabezado y Metadata Ejecutiva
+## 1. Información General
 
 | Campo | Valor |
 |---------|---------|
-| Título del Documento | Informe de Resultados de Pruebas de Integración - Monica PRM |
-| Versión del Informe | v2.0 |
-| Fecha de Ejecución | 11/06/2026 |
-| Período de Pruebas | Del 04/06/2026 al 11/06/2026 |
-| Autor | QA Engineering Team |
-| Versión del SUT | monicahq/monica (PHP 8.3+, Laravel 12.0, SabreDAV) |
-| Objetivo de la Integración | Validar la comunicación completa del ecosistema DAV (CardDAV + CalDAV) de Monica, incluyendo sincronización bidireccional de contactos, fechas importantes y tareas vía protocolo WebDAV, así como la importación/exportación de todos los atributos del contacto (nombres, género, direcciones, etiquetas, información de contacto, trabajo) a través del estándar vCard 3.0/4.0 y vCalendar 2.0. |
+| Proyecto | Monica Personal Relationship Manager (PRM) |
+| Documento | Plan de Pruebas de Integración |
+| Versión del Plan | 1.0 |
+| Fecha | Junio 2026 |
+| Responsable | Equipo de QA |
+| Sistema Evaluado | Monica PRM |
+| Versión del Sistema | monicahq/monica |
+| Framework Backend | Laravel 12 |
+| Lenguaje Backend | PHP 8.3+ |
+| Framework DAV | SabreDAV |
+| Tipo de Prueba | Pruebas de Integración |
 
 ---
 
-# Bloque 2: Resumen Ejecutivo / Veredicto de Calidad
+## 2. Objetivo General
 
-## Veredicto General
+Validar la correcta integración entre los componentes que conforman el ecosistema DAV de Monica PRM, verificando la interoperabilidad entre los servicios CardDAV y CalDAV, la base de datos, los procesos de sincronización, los mecanismos de importación y exportación de información, y los procesos asíncronos involucrados en la gestión de contactos, tareas y fechas importantes.
 
-🟢 **APROBADO**
+---
 
-**Justificación:** La suite de pruebas de integración de Monica cubre 26 módulos con 159 casos de prueba automatizados, alcanzando un 100% de tasa de paso. El sistema demuestra una madurez excepcional en la implementación del protocolo DAV (CardDAV + CalDAV), con cobertura completa de operaciones CRUD, sincronización con tokens, manejo de condiciones de carrera (If-Modified-Since, If-Unmodified-Since), soft-deletes, y exportación/importación simétrica de todos los atributos del contacto. La suite constituye un modelo de referencia para pruebas de integración en sistemas basados en estándares abiertos.
+## 3. Objetivos Específicos
 
-## Alcance de la Prueba
+- Verificar la integración de los servicios CardDAV con la gestión de contactos.
+- Validar la integración de los servicios CalDAV con calendarios, tareas y fechas importantes.
+- Comprobar el correcto funcionamiento de los mecanismos de sincronización mediante Sync Tokens.
+- Validar los procesos de importación de información utilizando el estándar vCard.
+- Verificar los procesos de exportación de información utilizando los estándares vCard y vCalendar.
+- Comprobar la integración de los Jobs asíncronos relacionados con sincronización DAV.
+- Validar la generación y utilización de ETags para el control de versiones.
+- Verificar la persistencia de la información en la base de datos.
+
+---
+
+## 4. Alcance de las Pruebas
+
+Las pruebas de integración abarcan los siguientes componentes funcionales:
 
 ### CardDAV
-- Servidor DAV base
-- Principals
-- Addressbooks
-- Contactos
-- Sincronización con sync-tokens
+
+- Gestión de AddressBooks.
+- Gestión de contactos.
+- Sincronización mediante Sync Tokens.
+- Operaciones CRUD sobre contactos.
+- Importación y exportación de VCards.
 
 ### CalDAV
-- Calendarios
-- Fechas importantes (VEVENT)
-- Tareas (VTODO)
-- Sincronización con sync-tokens
 
-### Importación vCard
-- Nombres (N, FN, NICKNAME)
-- Direcciones (ADR)
-- Etiquetas (CATEGORIES)
-- Información de contacto (EMAIL, TEL, X-SOCIAL-PROFILE, IMPP)
-- Fechas importantes (BDAY)
-- UUID
+- Gestión de calendarios.
+- Gestión de fechas importantes.
+- Gestión de tareas.
+- Sincronización mediante Sync Tokens.
+- Operaciones CRUD sobre eventos y tareas.
 
-### Exportación vCard/vCalendar
-- Todos los atributos anteriores
-- Género (GENDER)
-- Trabajo (ORG, TITLE)
-- Grupos (KIND:group)
+### Procesos Complementarios
 
-### Jobs Asíncronos
-- UpdateVCard
-- UpdateVCalendar
-- CleanSyncToken
-
-### Etags
-- Cálculo de etags locales y remotos
-
-## Hallazgos Clave
-
-### Fortaleza excepcional
-Los 159 casos de prueba pasan consistentemente. La implementación del protocolo DAV es quirúrgica: cada verbo HTTP (PROPFIND, REPORT, PUT, DELETE, GET), cada header condicional (If-Modified-Since, If-Unmodified-Since), y cada variante del estándar vCard (3.0, 4.0) está validado con assertions precisas sobre el XML de respuesta y el estado de la base de datos.
-
-### Simetría Import/Export total
-Cada atributo del contacto que se importa tiene su contraparte de exportación probada. Esto garantiza que un contacto sincronizado desde un cliente externo (Apple Contacts, Google Contacts) se re-exporta sin pérdida de fidelidad.
-
-### Manejo de idempotencia
-Los módulos de importación incluyen casos específicos para validar que operaciones repetidas no generen duplicados (labels, direcciones, fechas). Esto es crítico para sincronización bidireccional.
-
-### Cobertura de casos límite en fechas
-El módulo de importación de fechas importantes cubre 6 formatos distintos de BDAY (YYYYMMDD, YYYY, YYYYMM, YYYY-MM, --MMDD, --MM-DD), garantizando compatibilidad con cualquier cliente CardDAV.
-
-## Tabla Resumen de Resultados
-
-| Métrica | Valor |
-|----------|--------|
-| Total de Casos de Prueba | 159 |
-| Ejecutados | 159 |
-| Pasaron | 159 |
-| Fallaron | 0 |
-| Bloqueados | 0 |
-| Porcentaje de Paso | 100% |
-| Módulos cubiertos | 26 |
-| Archivos de prueba | 25 |
-
-## Riesgos y Recomendación Estratégica
-
-| Riesgo | Impacto | Recomendación |
-|----------|----------|----------------|
-| Cobertura DAV excelente, pero sin pruebas de rendimiento | Medio — 1000+ contactos pueden degradar la sincronización | Incluir pruebas de carga con datasets grandes en Q3 |
-| Deriva de entornos SQLite ↔ MySQL/PostgreSQL | Medio — queries válidas en SQLite pueden fallar en producción | Ejecutar suite contra PostgreSQL en CI al menos una vez por sprint |
-| Sin pruebas de integración para autenticación y búsqueda externa | Alto — Social Login y Meilisearch sin validación automatizada | Priorizar implementación de tests de integración para Auth y Search |
-
-### Decisión
-
-**PASE A PRODUCCIÓN** para el dominio DAV.
-
-El sistema está listo para sincronización con clientes CardDAV/CalDAV externos. Se recomienda planificar las pruebas de carga y de autenticación como deuda técnica prioritaria.
+- Generación de ETags.
+- Jobs de sincronización.
+- Gestión de nombres.
+- Gestión de género.
+- Gestión de direcciones.
+- Gestión de etiquetas.
+- Gestión de información de contacto.
+- Gestión de fechas importantes.
 
 ---
 
-# Bloque 3: Estrategia y Entorno de Prueba
+## 5. Arquitectura de Integración
 
-## Arquitectura de la Integración
+### Componentes Principales
 
+- Cliente CardDAV
+- Cliente CalDAV
+- Servidor DAV (SabreDAV)
+- Servicios de Contactos
+- Servicios de Calendarios
+- Servicios de Tareas
+- Servicios de Fechas Importantes
+- Jobs Asíncronos
+- Base de Datos
 
-## Herramientas Utilizadas
+### Flujo General de Integración
+
+Cliente DAV → Servidor DAV → Servicios de Dominio → Base de Datos
+
+Cliente DAV ← Servidor DAV ← Servicios de Dominio ← Base de Datos
+
+---
+
+## 6. Herramientas Utilizadas
 
 | Categoría | Herramienta | Versión |
-|------------|-------------|----------|
-| Framework de pruebas | PHPUnit (Laravel) | 11.x |
-| Servidor DAV | SabreDAV (monicahq/laravel-sabre) | composer.json |
-| VCard/VCalendar parsing | Sabre VObject | 4.5.3 |
-| Mocking de datos | Laravel Factories | — |
-| Base de datos de prueba | SQLite en memoria | — |
-| CI/CD | GitHub Actions (tests.yml) | — |
+|------------|------------|------------|
+| Framework de Pruebas | PHPUnit | 11.x |
+| Framework Backend | Laravel | 12.x |
+| Servidor DAV | SabreDAV | Integrado |
+| Librería VCard/VCalendar | Sabre VObject | 4.5.3 |
+| Mocking de Datos | Laravel Factories | N/A |
+| Base de Datos de Pruebas | SQLite | En Memoria |
+| Control de Versiones | Git | N/A |
+| Integración Continua | GitHub Actions | N/A |
 
-## Configuración del Entorno de Prueba
+---
 
-| Parámetro | Valor |
-|------------|--------|
-| Base de datos | SQLite (testing) |
-| Datos de prueba | Laravel Factories (User, Contact, Vault, SyncToken, Gender, Address, Label, Company, ContactInformation, ContactImportantDate, ContactTask) |
-| Autenticación | Usuario creado con createUser() sin capa HTTP real |
-| Grupos de pruebas | dav |
+## 7. Configuración del Entorno de Pruebas
 
-## Matriz de Componentes
-
-| Componente | Versión |
-|------------|----------|
+| Parámetro | Configuración |
+|------------|------------|
+| Sistema Operativo | Linux |
 | PHP | 8.3+ |
-| Laravel Framework | 12.0 |
-| SabreDAV | monicahq/laravel-sabre |
-| Sabre VObject | 4.5.3 |
-| Vue.js | 3.5.18 |
-| Inertia.js | 2.0.17 |
-| Base de datos (testing) | SQLite |
-| Base de datos (producción) | MySQL / PostgreSQL |
-# Bloque 4: Matriz de Trazabilidad y Resultados Detallados
-
-## Módulo 1: Contact/DAV/Services/DAVServer
-
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/DAVServerTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| DAV-001 | test_dav_propfind_base | PROPFIND base del servidor DAV — verifica endpoints /dav/, /dav/principals/, /dav/addressbooks/ | Funcional Positivo | ✅ PASS |
-| DAV-002 | test_dav_propfind_principals | PROPFIND de principals — lista email del usuario | Funcional Positivo | ✅ PASS |
-| DAV-003 | test_dav_propfind_principals_user | PROPFIND de principal específico por email | Funcional Positivo | ✅ PASS |
-| DAV-004 | test_dav_ensure_browser_plugin_not_enabled | GET a /dav redirige a home (status 302) — evita plugin browser | Funcional Negativo | ✅ PASS |
-| DAV-005 | test_carddav_propfind_groupmemberset | PROPFIND con XML de addressbook-home-set y group-member-set | Funcional Positivo | ✅ PASS |
-| DAV-006 | test_carddav_report_propertysearch | REPORT principal-property-search — búsqueda por displayname | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 6/6 (100%)
+| Laravel | 12.x |
+| Base de Datos | SQLite |
+| Framework DAV | SabreDAV |
+| Entorno | Testing |
+| Tipo de Ejecución | Automatizada |
+| Fuente de Datos | Laravel Factories |
 
 ---
 
-## Módulo 2: Contact/DAV/Services/CardDAV
+## 8. Componentes a Integrar
 
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/CardDAVTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| CARD-001 | test_carddav_propfind_addressbooks | PROPFIND de addressbooks raíz | Funcional Positivo | ✅ PASS |
-| CARD-002 | test_carddav_propfind_addressbooks_user | PROPFIND de addressbooks de usuario con vaults | Funcional Positivo | ✅ PASS |
-| CARD-003 | test_carddav_propfind_contacts | PROPFIND de contactos en vault — listado .vcf | Funcional Positivo | ✅ PASS |
-| CARD-004 | test_carddav_propfind_contacts_with_props | PROPFIND con depth 0 y XML de propiedades — displayname del vault | Funcional Positivo | ✅ PASS |
-| CARD-005 | test_carddav_propfind_one_contact | PROPFIND de contacto específico con extensión .vcf | Funcional Positivo | ✅ PASS |
-| CARD-006 | test_carddav_propfind_one_contact_without_extension | PROPFIND de contacto sin extensión .vcf | Funcional Positivo | ✅ PASS |
-| CARD-007 | test_carddav_getctag | Obtención de ctag de addressbooks — crea sync_token en BD | Funcional Positivo | ✅ PASS |
-| CARD-008 | test_carddav_getctag_contacts | Obtención de ctag y sync-token de contactos con depth 0 | Funcional Positivo | ✅ PASS |
-| CARD-009 | test_carddav_sync_collection_with_token | Sincronización de colección con token existente (REPORT sync-collection) | Funcional Positivo | ✅ PASS |
-| CARD-010 | test_carddav_sync_collection_init | Sincronización inicial de colección sin token | Funcional Positivo | ✅ PASS |
-| CARD-011 | test_carddav_sync_collection_deleted_contact | Sincronización con contacto eliminado (soft delete) — status 404 | Funcional Negativo | ✅ PASS |
-
-**Resumen:** 11/11 (100%)
-
----
-
-## Módulo 3: Contact/DAV/Services/CalDAV
-
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/CalDAVTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| CALDAV-001 | test_caldav_propfind_calendars | PROPFIND de calendarios raíz | Funcional Positivo | ✅ PASS |
-| CALDAV-002 | test_caldav_propfind_calendars_user | PROPFIND de calendarios de usuario — dates y tasks por vault | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 2/2 (100%)
+| Código | Componente |
+|----------|----------|
+| CI-01 | DAV Server |
+| CI-02 | CardDAV |
+| CI-03 | CalDAV |
+| CI-04 | CalDAV Dates |
+| CI-05 | CalDAV Tasks |
+| CI-06 | ExportVCard |
+| CI-07 | ExportVCalendar |
+| CI-08 | GetEtag |
+| CI-09 | ImportVCard |
+| CI-10 | VCardContact |
+| CI-11 | CleanSyncToken |
+| CI-12 | UpdateVCard |
+| CI-13 | UpdateVCalendar |
+| CI-14 | ImportContact |
+| CI-15 | ExportNames |
+| CI-16 | ExportGender |
+| CI-17 | ExportAddress |
+| CI-18 | ExportLabels |
+| CI-19 | ExportWorkInformation |
+| CI-20 | ImportAddress |
+| CI-21 | ImportLabels |
+| CI-22 | ImportImportantDates |
+| CI-23 | ExportImportantDates |
+| CI-24 | ImportCalendarContactImportantDates |
+| CI-25 | ExportContactInformation |
+| CI-26 | ImportContactInformation |
 
 ---
 
-## Módulo 4: Contact/DAV/Services/CalDAVDates
+## 9. Estrategia de Pruebas
 
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/CalDAVDatesTest.php`
+La estrategia de pruebas estará orientada a validar la interacción entre componentes funcionales, verificando:
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| CALDATE-001 | test_caldav_propfind_dates | PROPFIND de fechas importantes en calendario | Funcional Positivo | ✅ PASS |
-| CALDATE-002 | test_caldav_propfind_date_with_props | PROPFIND de fechas con propiedades (depth 0, displayname) | Funcional Positivo | ✅ PASS |
-| CALDATE-003 | test_caldav_propfind_one_date | PROPFIND de una fecha específica (.ics) | Funcional Positivo | ✅ PASS |
-| CALDATE-004 | test_caldav_propfind_one_date_without_extension | PROPFIND de fecha sin extensión .ics | Funcional Positivo | ✅ PASS |
-| CALDATE-005 | test_caldav_getctag | Obtención de ctag de calendarios (depth 1) | Funcional Positivo | ✅ PASS |
-| CALDATE-006 | test_caldav_getctag_dates | Obtención de ctag de fechas (depth 0) | Funcional Positivo | ✅ PASS |
-| CALDATE-007 | test_caldav_sync_collection_with_token | Sincronización de fechas con token | Funcional Positivo | ✅ PASS |
-| CALDATE-008 | test_caldav_sync_collection_init | Sincronización inicial de fechas | Funcional Positivo | ✅ PASS |
-| CALDATE-009 | test_caldav_update_one_date | PUT para actualizar fecha existente — cambia label | Funcional Positivo | ✅ PASS |
-| CALDATE-010 | test_caldav_put_one_date | PUT para crear nueva fecha desde VEVENT | Funcional Positivo | ✅ PASS |
-| CALDATE-011 | test_caldav_delete_one_date | DELETE de una fecha (soft delete) | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 11/11 (100%)
-## Módulo 5: Contact/DAV/Services/CalDAVTasks
-
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/CalDAVTasksTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| CALTASK-001 | test_caldav_propfind_tasks | PROPFIND de tareas en calendario | Funcional Positivo | ✅ PASS |
-| CALTASK-002 | test_caldav_propfind_tasks_with_props | PROPFIND de tareas con propiedades (depth 0) | Funcional Positivo | ✅ PASS |
-| CALTASK-003 | test_caldav_propfind_one_task | PROPFIND de una tarea específica (.ics) | Funcional Positivo | ✅ PASS |
-| CALTASK-004 | test_caldav_propfind_one_date_without_extension | PROPFIND de tarea sin extensión .ics | Funcional Positivo | ✅ PASS |
-| CALTASK-005 | test_caldav_getctag | Obtención de ctag de tareas (depth 1) | Funcional Positivo | ✅ PASS |
-| CALTASK-006 | test_caldav_getctag_tasks | Obtención de ctag de tareas (depth 0) | Funcional Positivo | ✅ PASS |
-| CALTASK-007 | test_caldav_sync_collection_with_token | Sincronización de tareas con token | Funcional Positivo | ✅ PASS |
-| CALTASK-008 | test_caldav_sync_collection_init | Sincronización inicial de tareas | Funcional Positivo | ✅ PASS |
-| CALTASK-009 | test_caldav_update_one_task | PUT para actualizar tarea existente — cambia label | Funcional Positivo | ✅ PASS |
-| CALTASK-010 | test_caldav_put_one_task | PUT para crear nueva tarea desde VTODO | Funcional Positivo | ✅ PASS |
-| CALTASK-011 | test_caldav_delete_one_task | DELETE de una tarea (soft delete) | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 11/11 (100%)
+- Comunicación entre servicios.
+- Integridad de datos.
+- Persistencia de información.
+- Operaciones CRUD.
+- Procesos de sincronización.
+- Compatibilidad con estándares DAV.
+- Manejo de identificadores únicos.
+- Manejo de ETags.
+- Manejo de Soft Deletes.
+- Consistencia entre importación y exportación de datos.
 
 ---
 
-## Módulo 6: Contact/DAV/Services/ExportVCard
+## 10. Criterios de Aceptación
 
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/ExportVCardTest.php`
+Las pruebas serán consideradas satisfactorias cuando:
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPVCARD-001 | it_exports_a_contact | Exporta contacto a VCard — instancia VCard válida | Funcional Positivo | ✅ PASS |
-| EXPVCARD-002 | it_exports_a_contact_with_vcard | Exporta contacto con VCard preexistente — mantiene datos originales | Funcional Positivo | ✅ PASS |
-| EXPVCARD-003 | it_exports_a_group_with_vcard | Exporta grupo (KIND:group) con miembros (MEMBER) | Funcional Positivo | ✅ PASS |
+- Los componentes intercambien información correctamente.
+- Los datos se almacenen adecuadamente en la base de datos.
+- Los procesos de sincronización funcionen según lo esperado.
+- Los estándares CardDAV y CalDAV sean respetados.
+- Los procesos de importación y exportación mantengan la integridad de la información.
+- No existan inconsistencias entre componentes integrados.
+# 11. Casos de Prueba de Integración
 
-**Resumen:** 3/3 (100%)
+## 11.1 Integración del Servidor DAV
 
----
+**Componente Integrado:** DAV Server
 
-## Módulo 7: Contact/DAV/Services/ExportVCalendar
+**Archivo de Referencia:** `DAVServerTest.php`
 
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/ExportVCalendarTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPCAL-001 | it_exports_a_task | Exporta tarea a VCalendar — instancia VCalendar válida | Funcional Positivo | ✅ PASS |
-| EXPCAL-002 | it_exports_a_date | Exporta fecha importante a VCalendar | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 2/2 (100%)
-
----
-
-## Módulo 8: Contact/DAV/Services/GetEtag
-
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/GetEtagTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| ETAG-001 | it_get_etag_local_contact | Obtiene etag de contacto local — hash SHA-256 del vcard | Funcional Positivo | ✅ PASS |
-| ETAG-002 | it_get_etag_distant_contact | Obtiene etag de contacto remoto — devuelve distant_etag almacenado | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 2/2 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-DAV-001 | Consulta base del servidor DAV | Verificar la disponibilidad de los endpoints principales del servidor DAV. | Solicitud PROPFIND sobre `/dav/`. | Recursos DAV accesibles correctamente. |
+| PI-DAV-002 | Consulta de principals | Verificar la recuperación de principals asociados a usuarios. | Usuario registrado. | Principal recuperado correctamente. |
+| PI-DAV-003 | Consulta de principal específico | Verificar la búsqueda de un principal mediante correo electrónico. | Correo electrónico válido. | Información del principal disponible. |
+| PI-DAV-004 | Restricción de acceso vía navegador | Verificar que el navegador no tenga acceso directo al servidor DAV. | Solicitud GET al endpoint DAV. | Redirección al inicio de la aplicación. |
+| PI-DAV-005 | Consulta de propiedades avanzadas | Verificar la recuperación de propiedades DAV específicas. | Solicitud PROPFIND con XML personalizado. | Propiedades recuperadas correctamente. |
+| PI-DAV-006 | Búsqueda de principals | Verificar búsquedas mediante principal-property-search. | Solicitud REPORT. | Resultados de búsqueda correctos. |
 
 ---
 
-## Módulo 9: Contact/DAV/Services/ImportVCard
+## 11.2 Integración CardDAV
 
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/ImportVCardTest.php`
+**Componente Integrado:** CardDAV
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| IMPVCARD-001 | it_can_not_import_because_no_firstname_or_nickname_in_vcard | Rechaza VCard sin nombre ni nickname | Funcional Negativo | ✅ PASS |
-| IMPVCARD-002 | it_can_not_import_because_no_firstname_in_vcard | Rechaza VCard sin firstname en N | Funcional Negativo | ✅ PASS |
-| IMPVCARD-003 | it_can_not_import_because_empty_firstname_in_vcard | Rechaza VCard con firstname vacío | Funcional Negativo | ✅ PASS |
-| IMPVCARD-004 | it_can_not_import_vcard | Rechaza VCard con todos los campos vacíos | Funcional Negativo | ✅ PASS |
-| IMPVCARD-005 | it_can_not_import_because_empty_nickname_in_vcard | Rechaza VCard con nickname vacío | Funcional Negativo | ✅ PASS |
-| IMPVCARD-006 | it_can_not_import_because_empty_fullname_in_vcard | Rechaza VCard con FN vacío | Funcional Negativo | ✅ PASS |
-| IMPVCARD-007 | it_can_import_firstname | Acepta VCard con firstname en N | Funcional Positivo | ✅ PASS |
-| IMPVCARD-008 | it_can_import_nickname | Acepta VCard con NICKNAME | Funcional Positivo | ✅ PASS |
-| IMPVCARD-009 | it_can_import_fullname | Acepta VCard con FN | Funcional Positivo | ✅ PASS |
-| IMPVCARD-010 | it_formats_value | Formatea valores — null para vacío, string para texto | Funcional Positivo | ✅ PASS |
-| IMPVCARD-011 | it_creates_a_contact | Crea contacto desde VCard con N y EMAIL | Funcional Positivo | ✅ PASS |
-| IMPVCARD-012 | it_creates_a_contact_full | Crea contacto completo con UID desde string VCard | Funcional Positivo | ✅ PASS |
-| IMPVCARD-013 | it_creates_a_group_full | Crea grupo con miembros desde VCard KIND:group | Funcional Positivo | ✅ PASS |
-| IMPVCARD-014 | it_imports_uuid_contact | Importa contacto con UID específico como id | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `CardDAVTest.php`
 
-**Resumen:** 14/14 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-CARD-001 | Consulta de addressbooks | Verificar acceso a los addressbooks disponibles. | Solicitud PROPFIND. | Addressbooks visibles. |
+| PI-CARD-002 | Consulta de addressbooks de usuario | Verificar acceso a los vaults asociados al usuario. | Usuario autenticado. | Vaults visibles. |
+| PI-CARD-003 | Consulta de contactos | Verificar listado de contactos del vault. | Vault con contactos registrados. | Contactos disponibles. |
+| PI-CARD-004 | Consulta de propiedades del vault | Verificar recuperación de propiedades CardDAV. | Solicitud PROPFIND con propiedades. | Propiedades recuperadas correctamente. |
+| PI-CARD-005 | Consulta de contacto específico | Verificar recuperación de un contacto individual. | Contacto existente. | Contacto recuperado correctamente. |
+| PI-CARD-006 | Consulta de contacto sin extensión | Verificar acceso a contactos sin extensión VCF. | Identificador válido. | Contacto accesible correctamente. |
+| PI-CARD-007 | Obtención de ctag | Verificar generación de identificadores de sincronización. | Addressbook válido. | ctag generado correctamente. |
+| PI-CARD-008 | Obtención de sync-token | Verificar creación de tokens de sincronización. | Colección existente. | Sync-token generado correctamente. |
+| PI-CARD-009 | Sincronización incremental | Verificar sincronización utilizando token existente. | Sync-token válido. | Cambios recuperados correctamente. |
+| PI-CARD-010 | Sincronización inicial | Verificar sincronización sin token previo. | Colección nueva. | Sincronización completa. |
+| PI-CARD-011 | Manejo de contactos eliminados | Verificar sincronización de contactos eliminados. | Contacto eliminado. | Recurso marcado como no disponible. |
 
 ---
 
-## Módulo 10: Contact/DAV/Services/VCardContact
+## 11.3 Integración CalDAV
 
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Services/VCardContactTest.php`
+**Componente Integrado:** CalDAV
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| VCARD-001 | test_carddav_get_one_contact | GET de un contacto en formato VCard 4.0 | Funcional Positivo | ✅ PASS |
-| VCARD-002 | test_carddav_put_one_contact | PUT para crear nuevo contacto — status 201 | Funcional Positivo | ✅ PASS |
-| VCARD-003 | test_carddav_update_existing_contact_base | PUT para actualizar contacto existente — status 204 | Funcional Positivo | ✅ PASS |
-| VCARD-004 | test_carddav_update_existing_contact_if_modified | PUT con If-Modified-Since (contacto modificado) — status 204 | Funcional Positivo | ✅ PASS |
-| VCARD-005 | test_carddav_update_existing_contact_if_modified_not_modified | PUT con If-Modified-Since (no modificado) — status 304 | Funcional Negativo | ✅ PASS |
-| VCARD-006 | test_carddav_update_existing_contact_if_unmodified | PUT con If-Unmodified-Since (no modificado) — status 204 | Funcional Positivo | ✅ PASS |
-| VCARD-007 | test_carddav_update_existing_contact_if_unmodified_error | PUT con If-Unmodified-Since (modificado) — status 412 | Funcional Negativo | ✅ PASS |
-| VCARD-008 | test_carddav_update_existing_contact_no_modify | PUT con mismo contenido sin cambios — status 204 | Funcional Positivo | ✅ PASS |
-| VCARD-009 | test_carddav_contacts_report_version4 | REPORT addressbook-query VCard versión 4.0 | Funcional Positivo | ✅ PASS |
-| VCARD-010 | test_carddav_contacts_report_version3 | REPORT addressbook-query VCard versión 3.0 | Funcional Positivo | ✅ PASS |
-| VCARD-011 | test_carddav_contacts_report_multiget | REPORT addressbook-multiget de múltiples contactos | Funcional Positivo | ✅ PASS |
-| VCARD-012 | carddav_delete_one_contact | DELETE de un contacto (soft delete) | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `CalDAVTest.php`
 
-**Resumen:** 12/12 (100%)
-## Módulo 11: Contact/DAV/Jobs/CleanSyncToken
-
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Jobs/CleanSyncTokenTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| CLEAN-001 | tokenclean_left_one_token | Limpieza preserva el único token existente | Funcional Positivo | ✅ PASS |
-| CLEAN-002 | tokenclean_left_all_token | Limpieza elimina tokens >30 días, conserva recientes | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 2/2 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-CAL-001 | Consulta de calendarios | Verificar acceso a calendarios disponibles. | Solicitud PROPFIND. | Calendarios visibles. |
+| PI-CAL-002 | Consulta de calendarios de usuario | Verificar acceso a calendarios asociados al usuario. | Usuario autenticado. | Calendarios recuperados correctamente. |
 
 ---
 
-## Módulo 12: Contact/DAV/Jobs/UpdateVCard
+## 11.4 Integración CalDAV - Fechas Importantes
 
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Jobs/UpdateVCardTest.php`
+**Componente Integrado:** CalDAV Dates
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| UPDVCARD-001 | it_creates_a_contact | Job crea contacto desde VCard con etag y distant_uuid | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `CalDAVDatesTest.php`
 
-**Resumen:** 1/1 (100%)
-
----
-
-## Módulo 13: Contact/DAV/Jobs/UpdateVCalendar
-
-**Archivo:** `tests/Unit/Domains/Contact/DAV/Jobs/UpdateVCalendarTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| UPDVCAL-001 | it_creates_a_task | Job crea tarea desde VCalendar VTODO | Funcional Positivo | ✅ PASS |
-| UPDVCAL-002 | it_creates_a_date | Job crea fecha importante desde VCalendar VEVENT | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 2/2 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-DATE-001 | Consulta de fechas importantes | Verificar acceso a eventos almacenados. | Calendario configurado. | Eventos visibles. |
+| PI-DATE-002 | Consulta de propiedades de eventos | Verificar recuperación de propiedades del evento. | Solicitud PROPFIND. | Propiedades visibles. |
+| PI-DATE-003 | Consulta de evento específico | Verificar recuperación de evento individual. | Evento existente. | Evento recuperado correctamente. |
+| PI-DATE-004 | Consulta sin extensión ICS | Verificar acceso a eventos sin extensión. | Evento existente. | Evento accesible correctamente. |
+| PI-DATE-005 | Obtención de ctag | Verificar generación de ctag del calendario. | Calendario válido. | ctag generado correctamente. |
+| PI-DATE-006 | Obtención de sync-token | Verificar generación de token de sincronización. | Colección existente. | Sync-token generado correctamente. |
+| PI-DATE-007 | Sincronización incremental | Verificar sincronización mediante token. | Sync-token válido. | Cambios recuperados. |
+| PI-DATE-008 | Sincronización inicial | Verificar sincronización completa inicial. | Colección nueva. | Sincronización realizada. |
+| PI-DATE-009 | Actualización de evento | Verificar modificación de evento existente. | Evento y nuevos datos. | Evento actualizado correctamente. |
+| PI-DATE-010 | Creación de evento | Verificar creación desde VEVENT. | Archivo ICS válido. | Evento registrado. |
+| PI-DATE-011 | Eliminación de evento | Verificar eliminación lógica de eventos. | Evento existente. | Evento eliminado correctamente. |
 
 ---
 
-## Módulo 14: Contact/ManageContact/Dav/ImportContact
+## 11.5 Integración CalDAV - Tareas
 
-**Archivo:** `tests/Unit/Domains/Contact/ManageContact/Dav/ImportContactTest.php`
+**Componente Integrado:** CalDAV Tasks
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| IMPCONT-001 | it_imports_names_n | Importa nombres desde campo N (first, last, middle) | Funcional Positivo | ✅ PASS |
-| IMPCONT-002 | it_imports_names_nickname | Importa nombre desde NICKNAME | Funcional Positivo | ✅ PASS |
-| IMPCONT-003 | it_imports_names_fn | Importa nombres desde FN (orden default nombre-apellido) | Funcional Positivo | ✅ PASS |
-| IMPCONT-004 | it_imports_names_f_n_last | Importa nombres desde FN (orden apellido-nombre por user config) | Funcional Positivo | ✅ PASS |
-| IMPCONT-005 | it_imports_names_f_n_extra_space | Importa FN con espacios extra — normalización | Funcional Positivo | ✅ PASS |
-| IMPCONT-006 | it_imports_name_fn | FN tiene prioridad sobre N (FN='John', N='Mike') | Funcional Positivo | ✅ PASS |
-| IMPCONT-007 | it_imports_name_f_n_last | FN prioridad sobre N con orden apellido-nombre | Funcional Positivo | ✅ PASS |
-| IMPCONT-008 | it_imports_names_f_n_multiple | FN con múltiples palabras — first + last compuesto | Funcional Positivo | ✅ PASS |
-| IMPCONT-009 | it_imports_uuid_default | Importa UID como id del contacto | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `CalDAVTasksTest.php`
 
-**Resumen:** 9/9 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-TASK-001 | Consulta de tareas | Verificar acceso a tareas registradas. | Calendario configurado. | Tareas visibles. |
+| PI-TASK-002 | Consulta de propiedades de tareas | Verificar recuperación de propiedades de tareas. | Solicitud PROPFIND. | Propiedades visibles. |
+| PI-TASK-003 | Consulta de tarea específica | Verificar recuperación de tarea individual. | Tarea existente. | Tarea recuperada correctamente. |
+| PI-TASK-004 | Consulta sin extensión ICS | Verificar acceso a tareas sin extensión. | Tarea existente. | Tarea accesible correctamente. |
+| PI-TASK-005 | Obtención de ctag | Verificar generación de ctag. | Calendario válido. | ctag generado correctamente. |
+| PI-TASK-006 | Obtención de sync-token | Verificar generación de sync-token. | Colección existente. | Sync-token generado correctamente. |
+| PI-TASK-007 | Sincronización incremental | Verificar sincronización mediante token. | Sync-token válido. | Cambios recuperados correctamente. |
+| PI-TASK-008 | Sincronización inicial | Verificar sincronización inicial. | Colección nueva. | Sincronización completa. |
+| PI-TASK-009 | Actualización de tarea | Verificar modificación de tareas existentes. | Tarea y nuevos datos. | Tarea actualizada. |
+| PI-TASK-010 | Creación de tarea | Verificar creación desde VTODO. | Archivo ICS válido. | Tarea registrada correctamente. |
+| PI-TASK-011 | Eliminación de tarea | Verificar eliminación lógica de tareas. | Tarea existente. | Tarea eliminada correctamente. |
+## 11.6 Integración de Exportación VCard
 
----
+**Componente Integrado:** ExportVCard
 
-## Módulo 15: Contact/ManageContact/Dav/ExportNames
+**Archivo de Referencia:** `ExportVCardTest.php`
 
-**Archivo:** `tests/Unit/Domains/Contact/ManageContact/Dav/ExportNamesTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPNAMES-001 | it_adds_names_in_vcard | Exporta FN y N al VCard | Funcional Positivo | ✅ PASS |
-| EXPNAMES-002 | it_adds_nickname_in_vcard | Exporta FN, N y NICKNAME al VCard | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 2/2 (100%)
-
----
-
-## Módulo 16: Contact/ManageContact/Dav/ExportGender
-
-**Archivo:** `tests/Unit/Domains/Contact/ManageContact/Dav/ExportGenderTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPGENDER-001 | it_adds_gender_to_vcard | Exporta GENDER al VCard | Funcional Positivo | ✅ PASS |
-| EXPGENDER-002 | it_adds_gender_female | Exporta GENDER:F | Funcional Positivo | ✅ PASS |
-| EXPGENDER-003 | it_adds_gender_unknown | Exporta GENDER:U | Funcional Positivo | ✅ PASS |
-| EXPGENDER-004 | it_adds_gender_type_null | Exporta GENDER:O cuando type es null | Funcional Positivo | ✅ PASS |
-| EXPGENDER-005 | it_adds_gender_type_null_male | Exporta GENDER:M cuando name='Male' y type null | Funcional Positivo | ✅ PASS |
-| EXPGENDER-006 | it_adds_gender_type_null_female | Exporta GENDER:F cuando name='Female' y type null | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 6/6 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPVCARD-001 | Exportación de contacto | Verificar la exportación de un contacto hacia formato VCard. | Contacto válido. | VCard generada correctamente. |
+| PI-EXPVCARD-002 | Exportación con VCard existente | Verificar la preservación de información existente durante la exportación. | Contacto con VCard previa. | Datos conservados correctamente. |
+| PI-EXPVCARD-003 | Exportación de grupo | Verificar la exportación de grupos y sus miembros. | Grupo con miembros asociados. | VCard de grupo generada correctamente. |
 
 ---
 
-## Módulo 17: Contact/ManageContact/Dav/ExportAddress
+## 11.7 Integración de Exportación VCalendar
 
-**Archivo:** `tests/Unit/Domains/Contact/ManageContact/Dav/ExportAddressTest.php`
+**Componente Integrado:** ExportVCalendar
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPADDR-001 | it_adds_address_to_vcard | Exporta ADR con tipo al VCard | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `ExportVCalendarTest.php`
 
-**Resumen:** 1/1 (100%)
-
----
-
-## Módulo 18: Contact/ManageContact/Dav/ExportLabels
-
-**Archivo:** `tests/Unit/Domains/Contact/ManageContact/Dav/ExportLabelsTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPLABELS-001 | it_adds_categories_to_vcard | Exporta CATEGORIES con una etiqueta | Funcional Positivo | ✅ PASS |
-| EXPLABELS-002 | it_adds_multiple_categories_to_vcard | Exporta CATEGORIES con múltiples etiquetas | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 2/2 (100%)
-## Módulo 19: Contact/ManageContact/Dav/ExportWorkInformation
-
-**Archivo:** `tests/Unit/Domains/Contact/ManageContact/Dav/ExportWorkInformationTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPWORK-001 | it_adds_job_to_vcard | Exporta ORG y TITLE al VCard | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 1/1 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPCAL-001 | Exportación de tarea | Verificar la exportación de tareas hacia formato VCalendar. | Tarea registrada. | Archivo VCalendar generado correctamente. |
+| PI-EXPCAL-002 | Exportación de fecha importante | Verificar la exportación de fechas importantes. | Fecha importante registrada. | Archivo VCalendar generado correctamente. |
 
 ---
 
-## Módulo 20: Contact/ManageContact/Dav/ImportAddress
+## 11.8 Integración de Gestión de ETags
 
-**Archivo:** `tests/Unit/Domains/Contact/ManageContact/Dav/ImportAddressTest.php`
+**Componente Integrado:** GetEtag
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| IMPADDR-001 | it_imports_new_address | Importa nueva dirección desde ADR con todos los campos | Funcional Positivo | ✅ PASS |
-| IMPADDR-002 | it_imports_address_type | Importa dirección con tipo existente (home) | Funcional Positivo | ✅ PASS |
-| IMPADDR-003 | it_imports_new_address_type | Importa dirección creando nuevo tipo de dirección | Funcional Positivo | ✅ PASS |
-| IMPADDR-004 | it_imports_new_address_and_remove_old | Importa nueva dirección y elimina las antiguas — reemplazo total | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `GetEtagTest.php`
 
-**Resumen:** 4/4 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-ETAG-001 | Obtención de ETag local | Verificar la generación del ETag para contactos locales. | Contacto local existente. | ETag calculado correctamente. |
+| PI-ETAG-002 | Obtención de ETag remoto | Verificar la recuperación del ETag almacenado para recursos remotos. | Contacto sincronizado remotamente. | ETag recuperado correctamente. |
 
 ---
 
-## Módulo 21: Contact/ManageContact/Dav/ImportLabels
+## 11.9 Integración de Importación VCard
 
-**Archivo:** `tests/Unit/Domains/Contact/ManageContact/Dav/ImportLabelsTest.php`
+**Componente Integrado:** ImportVCard
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| IMPLABELS-001 | it_imports_one_label | Importa una etiqueta desde CATEGORIES | Funcional Positivo | ✅ PASS |
-| IMPLABELS-002 | it_imports_multiple_labels | Importa múltiples etiquetas desde CATEGORIES | Funcional Positivo | ✅ PASS |
-| IMPLABELS-003 | it_imports_labels_and_remove_old_labels | Importa etiquetas y elimina las antiguas — reemplazo total | Funcional Positivo | ✅ PASS |
-| IMPLABELS-004 | it_imports_labels_no_change | Importa etiquetas sin cambios — idempotencia | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `ImportVCardTest.php`
 
-**Resumen:** 4/4 (100%)
-
----
-
-## Módulo 22: Contact/ManageContactImportantDates/Dav/ImportImportantDates
-
-**Archivo:** `tests/Unit/Domains/Contact/ManageContactImportantDates/Dav/ImportImportantDatesTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| IMPDATE-001 | it_imports_bday | Importa BDAY completo — YYYYMMDD | Funcional Positivo | ✅ PASS |
-| IMPDATE-002 | it_imports_bday_year | Importa BDAY solo año — YYYY | Funcional Positivo | ✅ PASS |
-| IMPDATE-003 | it_imports_bday_year_month | Importa BDAY año y mes — YYYYMM | Funcional Positivo | ✅ PASS |
-| IMPDATE-004 | it_imports_bday_year_month2 | Importa BDAY año y mes con guión — YYYY-MM | Funcional Positivo | ✅ PASS |
-| IMPDATE-005 | it_imports_bday_month_day | Importa BDAY mes y día sin año — --MMDD | Funcional Positivo | ✅ PASS |
-| IMPDATE-006 | it_imports_bday_month_day2 | Importa BDAY mes y día sin año con guión — --MM-DD | Funcional Positivo | ✅ PASS |
-| IMPDATE-007 | it_imports_bday_and_remove_old_bday | Importa BDAY y reemplaza el existente — mantiene tipo | Funcional Positivo | ✅ PASS |
-| IMPDATE-008 | it_imports_bdays_no_change | Importa BDAY sin cambios — actualiza fecha manteniendo tipo | Funcional Positivo | ✅ PASS |
-| IMPDATE-009 | it_imports_bday_update_type | Importa BDAY y actualiza el tipo de fecha (de null a tipo asignado) | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 9/9 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-IMPVCARD-001 | Validación de nombre obligatorio | Verificar rechazo de VCard sin nombre ni nickname. | VCard incompleta. | Importación rechazada. |
+| PI-IMPVCARD-002 | Validación de firstname | Verificar rechazo de VCard sin firstname. | VCard inválida. | Importación rechazada. |
+| PI-IMPVCARD-003 | Validación de firstname vacío | Verificar rechazo de firstname vacío. | VCard inválida. | Importación rechazada. |
+| PI-IMPVCARD-004 | Validación de VCard vacía | Verificar rechazo de VCard sin información útil. | VCard vacía. | Importación rechazada. |
+| PI-IMPVCARD-005 | Validación de nickname vacío | Verificar rechazo de nickname vacío. | VCard inválida. | Importación rechazada. |
+| PI-IMPVCARD-006 | Validación de fullname vacío | Verificar rechazo de FN vacío. | VCard inválida. | Importación rechazada. |
+| PI-IMPVCARD-007 | Importación mediante firstname | Verificar creación utilizando campo N. | VCard válida. | Contacto creado correctamente. |
+| PI-IMPVCARD-008 | Importación mediante nickname | Verificar creación utilizando nickname. | VCard válida. | Contacto creado correctamente. |
+| PI-IMPVCARD-009 | Importación mediante fullname | Verificar creación utilizando FN. | VCard válida. | Contacto creado correctamente. |
+| PI-IMPVCARD-010 | Formateo de valores | Verificar normalización de datos importados. | Valores nulos y texto. | Datos formateados correctamente. |
+| PI-IMPVCARD-011 | Creación básica de contacto | Verificar creación de contacto con información mínima. | N y EMAIL válidos. | Contacto registrado correctamente. |
+| PI-IMPVCARD-012 | Creación completa de contacto | Verificar creación completa desde VCard. | VCard completa. | Contacto registrado correctamente. |
+| PI-IMPVCARD-013 | Creación de grupo | Verificar importación de grupos y miembros. | VCard tipo grupo. | Grupo registrado correctamente. |
+| PI-IMPVCARD-014 | Importación de UUID | Verificar uso del UID como identificador del contacto. | UID válido. | Identificador asignado correctamente. |
 
 ---
 
-## Módulo 23: Contact/ManageContactImportantDates/Dav/ExportImportantDates
+## 11.10 Integración de Gestión de Contactos VCard
 
-**Archivo:** `tests/Unit/Domains/Contact/ManageContactImportantDates/Dav/ExportImportantDatesTest.php`
+**Componente Integrado:** VCardContact
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPDATE-001 | it_adds_bday_to_vcard | Exporta BDAY completo — YYYYMMDD | Funcional Positivo | ✅ PASS |
-| EXPDATE-002 | it_adds_bday_to_vcard2 | Exporta BDAY solo año — YYYY | Funcional Positivo | ✅ PASS |
-| EXPDATE-003 | it_adds_bday_to_vcard3 | Exporta BDAY mes y día sin año — --MMDD | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `VCardContactTest.php`
 
-**Resumen:** 3/3 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-VCARD-001 | Consulta de contacto VCard | Verificar obtención de contacto en formato VCard. | Contacto existente. | VCard generada correctamente. |
+| PI-VCARD-002 | Creación de contacto | Verificar creación de contacto mediante PUT. | VCard válida. | Contacto registrado correctamente. |
+| PI-VCARD-003 | Actualización de contacto | Verificar actualización de contacto existente. | Contacto y VCard modificada. | Información actualizada correctamente. |
+| PI-VCARD-004 | Actualización con If-Modified-Since | Verificar actualización condicionada por fecha. | Cabecera válida. | Actualización permitida. |
+| PI-VCARD-005 | Validación If-Modified-Since | Verificar control de cambios no modificados. | Cabecera válida. | Sin actualización requerida. |
+| PI-VCARD-006 | Actualización con If-Unmodified-Since | Verificar actualización cuando no existen modificaciones previas. | Cabecera válida. | Actualización permitida. |
+| PI-VCARD-007 | Validación If-Unmodified-Since | Verificar bloqueo de actualización ante cambios previos. | Cabecera válida. | Actualización rechazada. |
+| PI-VCARD-008 | Actualización sin cambios | Verificar procesamiento de contenido idéntico. | VCard sin modificaciones. | Operación completada correctamente. |
+| PI-VCARD-009 | Consulta mediante AddressBook Query v4 | Verificar consultas VCard versión 4.0. | Solicitud REPORT. | Contactos recuperados correctamente. |
+| PI-VCARD-010 | Consulta mediante AddressBook Query v3 | Verificar consultas VCard versión 3.0. | Solicitud REPORT. | Contactos recuperados correctamente. |
+| PI-VCARD-011 | Consulta múltiple de contactos | Verificar recuperación simultánea de varios contactos. | Solicitud multiget. | Contactos recuperados correctamente. |
+| PI-VCARD-012 | Eliminación de contacto | Verificar eliminación lógica de contactos. | Contacto existente. | Contacto eliminado correctamente. |
+
+---
+## 11.11 Integración de Limpieza de Tokens de Sincronización
+
+**Componente Integrado:** CleanSyncToken
+
+**Archivo de Referencia:** `CleanSyncTokenTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-CLEAN-001 | Conservación de token único | Verificar que la limpieza preserve el único token existente. | Un único Sync Token registrado. | El token permanece disponible después de la ejecución. |
+| PI-CLEAN-002 | Eliminación de tokens obsoletos | Verificar eliminación de tokens expirados conservando los recientes. | Tokens con distintas fechas de antigüedad. | Los tokens antiguos son eliminados y los recientes permanecen activos. |
 
 ---
 
-## Módulo 24: Contact/ManageContactImportantDates/Dav/ImportCalendarContactImportantDates
+## 11.12 Integración de Actualización de Contactos mediante Job
 
-**Archivo:** `tests/Unit/Domains/Contact/ManageContactImportantDates/Dav/ImportCalendarContactImportantDatesTest.php`
+**Componente Integrado:** UpdateVCard
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| IMPCALDATE-001 | it_imports_uuid_default | Importa UID de VEVENT como id de la fecha importante | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `UpdateVCardTest.php`
 
-**Resumen:** 1/1 (100%)
-
----
-
-## Módulo 25: Contact/ManageContactInformation/Dav/ExportContactInformation
-
-**Archivo:** `tests/Unit/Domains/Contact/ManageContactInformation/Dav/ExportContactInformationTest.php`
-
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| EXPINFO-001 | it_adds_email_to_vcard | Exporta EMAIL con PREF=1 al VCard | Funcional Positivo | ✅ PASS |
-| EXPINFO-002 | it_adds_tel_to_vcard | Exporta TEL con PREF=1 al VCard | Funcional Positivo | ✅ PASS |
-| EXPINFO-003 | it_adds_social_profile_to_vcard | Exporta X-SOCIAL-PROFILE con name_translation_key (GitHub) | Funcional Positivo | ✅ PASS |
-| EXPINFO-004 | it_adds_social_profile_to_vcard_name | Exporta X-SOCIAL-PROFILE con name (prioridad sobre key) | Funcional Positivo | ✅ PASS |
-| EXPINFO-005 | it_adds_impp_to_vcard | Exporta IMPP con X-SERVICE-TYPE (Telegram) | Funcional Positivo | ✅ PASS |
-
-**Resumen:** 5/5 (100%)
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-UPDVCARD-001 | Creación de contacto desde Job | Verificar creación de contacto mediante procesamiento asíncrono de VCard. | VCard válida recibida por el Job. | Contacto registrado correctamente con identificadores y metadatos asociados. |
 
 ---
 
-## Módulo 26: Contact/ManageContactInformation/Dav/ImportContactInformation
+## 11.13 Integración de Actualización de Calendarios mediante Job
 
-**Archivo:** `tests/Unit/Domains/Contact/ManageContactInformation/Dav/ImportContactInformationTest.php`
+**Componente Integrado:** UpdateVCalendar
 
-| ID | Método de prueba | Descripción | Tipo | Resultado |
-|------|------|------|------|------|
-| IMPINFO-001 | it_imports_new_email | Importa EMAIL nuevo | Funcional Positivo | ✅ PASS |
-| IMPINFO-002 | it_imports_new_email_type | Importa EMAIL con tipo (home) | Funcional Positivo | ✅ PASS |
-| IMPINFO-003 | it_imports_new_email_with_type_creation | Importa EMAIL creando nuevo tipo | Funcional Positivo | ✅ PASS |
-| IMPINFO-004 | it_imports_new_tel | Importa TEL nuevo | Funcional Positivo | ✅ PASS |
-| IMPINFO-005 | it_imports_tel_with_type | Importa TEL con tipo (cell) | Funcional Positivo | ✅ PASS |
-| IMPINFO-006 | it_imports_social_profile | Importa X-SOCIAL-PROFILE (DataProvider: Facebook, Whatsapp, Instagram) | Funcional Positivo | ✅ PASS |
-| IMPINFO-007 | it_imports_impp | Importa IMPP (DataProvider: Telegram, Hangouts) | Funcional Positivo | ✅ PASS |
-| IMPINFO-008 | it_updates_email_address | Actualiza EMAIL existente | Funcional Positivo | ✅ PASS |
-| IMPINFO-009 | it_destroys_email_address | Elimina EMAIL al importar TEL (tipo diferente) | Funcional Positivo | ✅ PASS |
+**Archivo de Referencia:** `UpdateVCalendarTest.php`
 
-**Resumen:** 9/9 (100%)
-## Tabla Consolidada de Módulos
-
-| # | Módulo | Archivo | Casos | Pasaron | Fallaron | % Paso |
-|---|---------|---------|--------|----------|----------|---------|
-| 1 | DAVServer | DAVServerTest.php | 6 | 6 | 0 | 100% |
-| 2 | CardDAV | CardDAVTest.php | 11 | 11 | 0 | 100% |
-| 3 | CalDAV | CalDAVTest.php | 2 | 2 | 0 | 100% |
-| 4 | CalDAVDates | CalDAVDatesTest.php | 11 | 11 | 0 | 100% |
-| 5 | CalDAVTasks | CalDAVTasksTest.php | 11 | 11 | 0 | 100% |
-| 6 | ExportVCard | ExportVCardTest.php | 3 | 3 | 0 | 100% |
-| 7 | ExportVCalendar | ExportVCalendarTest.php | 2 | 2 | 0 | 100% |
-| 8 | GetEtag | GetEtagTest.php | 2 | 2 | 0 | 100% |
-| 9 | ImportVCard | ImportVCardTest.php | 14 | 14 | 0 | 100% |
-| 10 | VCardContact | VCardContactTest.php | 12 | 12 | 0 | 100% |
-| 11 | CleanSyncToken | CleanSyncTokenTest.php | 2 | 2 | 0 | 100% |
-| 12 | UpdateVCard | UpdateVCardTest.php | 1 | 1 | 0 | 100% |
-| 13 | UpdateVCalendar | UpdateVCalendarTest.php | 2 | 2 | 0 | 100% |
-| 14 | ImportContact | ImportContactTest.php | 9 | 9 | 0 | 100% |
-| 15 | ExportNames | ExportNamesTest.php | 2 | 2 | 0 | 100% |
-| 16 | ExportGender | ExportGenderTest.php | 6 | 6 | 0 | 100% |
-| 17 | ExportAddress | ExportAddressTest.php | 1 | 1 | 0 | 100% |
-| 18 | ExportLabels | ExportLabelsTest.php | 2 | 2 | 0 | 100% |
-| 19 | ExportWorkInformation | ExportWorkInformationTest.php | 1 | 1 | 0 | 100% |
-| 20 | ImportAddress | ImportAddressTest.php | 4 | 4 | 0 | 100% |
-| 21 | ImportLabels | ImportLabelsTest.php | 4 | 4 | 0 | 100% |
-| 22 | ImportImportantDates | ImportImportantDatesTest.php | 9 | 9 | 0 | 100% |
-| 23 | ExportImportantDates | ExportImportantDatesTest.php | 3 | 3 | 0 | 100% |
-| 24 | ImportCalendarContactImportantDates | ImportCalendarContactImportantDatesTest.php | 1 | 1 | 0 | 100% |
-| 25 | ExportContactInformation | ExportContactInformationTest.php | 5 | 5 | 0 | 100% |
-| 26 | ImportContactInformation | ImportContactInformationTest.php | 9 | 9 | 0 | 100% |
-| **TOTAL** |  |  | **159** | **159** | **0** | **100%** |
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-UPDVCAL-001 | Creación de tarea desde Job | Verificar creación de tareas mediante procesamiento asíncrono de VCalendar. | VTODO válido. | Tarea registrada correctamente. |
+| PI-UPDVCAL-002 | Creación de fecha importante desde Job | Verificar creación de eventos mediante procesamiento asíncrono de VCalendar. | VEVENT válido. | Fecha importante registrada correctamente. |
 
 ---
 
-# Bloque 5: Registro de Defectos y Análisis Causa Raíz
+## 11.14 Integración de Importación de Contactos
 
-## Distribución General
+**Componente Integrado:** ImportContact
 
-| Categoría | Cantidad |
-|------------|----------|
-| Defectos encontrados | 0 |
-| Total de casos ejecutados | 159 |
-| Riesgos identificados (no defectos) | 3 |
+**Archivo de Referencia:** `ImportContactTest.php`
 
-## Análisis de Patrones
-
-No se detectaron defectos en los 159 casos de prueba ejecutados. Esto refleja una suite de integración excepcionalmente madura y bien mantenida para el dominio DAV. La cobertura simétrica de importación y exportación, combinada con validaciones exhaustivas de HTTP status codes, headers DAV y estado de base de datos, constituye un estándar de calidad sobresaliente.
-
-## Riesgos Identificados (No Bloqueantes)
-
-| # | Riesgo | Componente Afectado | Severidad | Recomendación |
-|---|---------|--------------------|-----------|---------------|
-| R1 | Cobertura DAV excelente pero sin pruebas de carga | CalDAV/CardDAV | Media | Incluir pruebas con 1000+ contactos en Q3 |
-| R2 | Deriva SQLite ↔ MySQL/PostgreSQL | Database Layer | Media | Ejecutar suite contra PostgreSQL en CI |
-| R3 | Sin pruebas de integración para Auth y Search | Autenticación, Búsqueda | Alta | Priorizar en siguiente sprint |
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-IMPCONT-001 | Importación desde campo N | Verificar importación de nombres desde el atributo N. | VCard con campo N. | Datos personales registrados correctamente. |
+| PI-IMPCONT-002 | Importación desde nickname | Verificar importación utilizando NICKNAME. | VCard con nickname. | Nombre asignado correctamente. |
+| PI-IMPCONT-003 | Importación desde FN | Verificar importación utilizando Full Name. | VCard con FN. | Nombre completo registrado correctamente. |
+| PI-IMPCONT-004 | Importación con configuración apellido-nombre | Verificar adaptación según configuración del usuario. | FN válido y configuración personalizada. | Nombre procesado correctamente. |
+| PI-IMPCONT-005 | Normalización de espacios | Verificar eliminación de espacios redundantes. | FN con espacios adicionales. | Nombre normalizado correctamente. |
+| PI-IMPCONT-006 | Prioridad de FN sobre N | Verificar prioridad del campo FN. | FN y N simultáneos. | FN utilizado como valor principal. |
+| PI-IMPCONT-007 | Prioridad de FN en orden alternativo | Verificar prioridad de FN con configuración personalizada. | FN y N simultáneos. | Nombre procesado según configuración. |
+| PI-IMPCONT-008 | Importación de nombres compuestos | Verificar tratamiento de múltiples palabras. | FN compuesto. | Nombre y apellido identificados correctamente. |
+| PI-IMPCONT-009 | Importación de UID | Verificar utilización del UID como identificador. | UID válido. | Identificador asignado correctamente. |
 
 ---
 
-# Bloque 6: Resultados de Pruebas No Funcionales
+## 11.15 Integración de Exportación de Nombres
 
-| Tipo de Prueba | Estado | Observación |
-|----------------|---------|-------------|
-| Rendimiento bajo carga | ⚠️ No ejecutado | Sin pruebas de carga para sincronización DAV con grandes volúmenes |
-| Resiliencia | ⚠️ No ejecutado | Sin pruebas de caída de servicios externos (Meilisearch, Telegram) |
-| Seguridad | ⚠️ Parcial | WebAuthn listado como dependencia pero sin tests de integración |
-| Recuperación ante fallos | ✅ Cubierto | Soft-delete validado en CardDAV, CalDAVDates y CalDAVTasks. Idempotencia validada en Labels, Addresses y Dates |
+**Componente Integrado:** ExportNames
 
----
+**Archivo de Referencia:** `ExportNamesTest.php`
 
-# Bloque 7: Lecciones Aprendidas y Mejoras para la Estrategia de Prueba
-
-| # | Lección Aprendida | Recomendación | Prioridad |
-|---|-------------------|---------------|-----------|
-| 1 | Cobertura DAV de clase mundial. Los 159 casos con simetría import/export, validación HTTP y assertions de BD son un modelo a seguir para cualquier sistema basado en DAV | Documentar esta suite como referencia interna para nuevos desarrollos DAV | 🟢 Baja |
-| 2 | Manejo de formatos de fecha ejemplar. Los 9 casos de BDAY cubriendo 6 formatos (YYYYMMDD, YYYY, YYYYMM, YYYY-MM, --MMDD, --MM-DD) garantizan compatibilidad universal | Extender este patrón a otros campos con variantes de formato (TEL, ADR) | 🟢 Baja |
-| 3 | Idempotencia bien cubierta. Labels, direcciones y fechas validan que importaciones repetidas no generen duplicados | Extender validación de idempotencia a ContactInformation (EMAIL, TEL) | 🟡 Media |
-| 4 | DataProviders bien utilizados. Social profiles e IMPP usan DataProviders — excelente práctica para reducir duplicación | Usar DataProviders para variantes de BDAY en lugar de 6 tests separados | 🟢 Baja |
-| 5 | Vacíos de cobertura. Auth, Search y Notificaciones no tienen pruebas de integración | Implementar al menos 2 tests por módulo faltante en el siguiente sprint | 🔴 Alta |
-# Bloque 8: Firmas y Aprobación Final
-
-| Rol | Nombre | Firma / Aprobación | Fecha |
-|------|---------|-------------------|--------|
-| QA Líder | [Tu nombre] | ✅ Aprobado | 11/06/2026 |
-| Tech Lead |  | Pendiente |  |
-| Product Owner |  | Pendiente |  |
-| Arquitecto de Software |  | Pendiente |  |
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPNAMES-001 | Exportación de nombres básicos | Verificar exportación de FN y N. | Contacto existente. | VCard generada con atributos de nombre. |
+| PI-EXPNAMES-002 | Exportación con nickname | Verificar exportación de nickname. | Contacto con nickname registrado. | VCard incluye FN, N y NICKNAME. |
 
 ---
 
-# Resumen Final
+## 11.16 Integración de Exportación de Género
 
-Monica es un sistema con una suite de pruebas de integración DAV excepcional. Los **159 casos de prueba automatizados**, distribuidos en **26 módulos**, alcanzan un **100% de tasa de paso** y cubren la totalidad del protocolo **CardDAV y CalDAV**, incluyendo operaciones CRUD, sincronización con tokens, condiciones de carrera HTTP, soft-deletes y simetría completa de importación/exportación de todos los atributos del contacto.
+**Componente Integrado:** ExportGender
 
-## Fortalezas destacadas
+**Archivo de Referencia:** `ExportGenderTest.php`
 
-- Cobertura quirúrgica del estándar DAV (verbos HTTP, headers condicionales, namespaces XML).
-- Simetría import/export total en los 26 módulos.
-- Manejo exhaustivo de formatos de fecha BDAY (6 variantes).
-- Idempotencia validada en operaciones críticas de sincronización.
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPGENDER-001 | Exportación de género | Verificar inclusión del atributo GENDER. | Contacto con género registrado. | VCard contiene información de género. |
+| PI-EXPGENDER-002 | Exportación género femenino | Verificar representación femenina. | Género femenino. | Valor exportado correctamente. |
+| PI-EXPGENDER-003 | Exportación género desconocido | Verificar representación desconocida. | Género desconocido. | Valor exportado correctamente. |
+| PI-EXPGENDER-004 | Exportación con tipo nulo | Verificar comportamiento con tipo vacío. | Género sin tipo definido. | Valor exportado correctamente. |
+| PI-EXPGENDER-005 | Resolución automática masculino | Verificar inferencia de género masculino. | Nombre asociado a género masculino. | Valor exportado correctamente. |
+| PI-EXPGENDER-006 | Resolución automática femenino | Verificar inferencia de género femenino. | Nombre asociado a género femenino. | Valor exportado correctamente. |
 
-## Oportunidades de mejora
+---
 
-- Pruebas de carga para grandes volúmenes de contactos.
-- Cierre de brecha de entornos SQLite ↔ MySQL/PostgreSQL.
-- Implementación de pruebas de integración para autenticación y búsqueda.
+## 11.17 Integración de Exportación de Direcciones
+
+**Componente Integrado:** ExportAddress
+
+**Archivo de Referencia:** `ExportAddressTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPADDR-001 | Exportación de dirección | Verificar exportación del atributo ADR. | Contacto con dirección registrada. | Dirección incluida correctamente en la VCard. |
+
+---
+
+## 11.18 Integración de Exportación de Etiquetas
+
+**Componente Integrado:** ExportLabels
+
+**Archivo de Referencia:** `ExportLabelsTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPLABELS-001 | Exportación de una etiqueta | Verificar exportación de una categoría. | Contacto con una etiqueta. | Categoría incluida correctamente. |
+| PI-EXPLABELS-002 | Exportación de múltiples etiquetas | Verificar exportación de varias categorías. | Contacto con múltiples etiquetas. | Todas las categorías incluidas correctamente. |
+
+---
+## 11.19 Integración de Exportación de Información Laboral
+
+**Componente Integrado:** ExportWorkInformation
+
+**Archivo de Referencia:** `ExportWorkInformationTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPWORK-001 | Exportación de información laboral | Verificar exportación de organización y cargo del contacto. | Contacto con empresa y puesto registrados. | VCard generada con atributos ORG y TITLE correctamente. |
+
+---
+
+## 11.20 Integración de Importación de Direcciones
+
+**Componente Integrado:** ImportAddress
+
+**Archivo de Referencia:** `ImportAddressTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-IMPADDR-001 | Importación de nueva dirección | Verificar creación de una dirección a partir de ADR. | VCard con dirección completa. | Dirección registrada correctamente. |
+| PI-IMPADDR-002 | Importación con tipo existente | Verificar asociación a un tipo de dirección ya registrado. | Dirección tipo Home. | Dirección vinculada correctamente. |
+| PI-IMPADDR-003 | Importación con nuevo tipo | Verificar creación automática de un nuevo tipo de dirección. | Tipo no existente. | Tipo y dirección registrados correctamente. |
+| PI-IMPADDR-004 | Reemplazo de direcciones existentes | Verificar sincronización reemplazando direcciones antiguas. | Contacto con direcciones previas. | Direcciones actualizadas correctamente. |
+
+---
+
+## 11.21 Integración de Importación de Etiquetas
+
+**Componente Integrado:** ImportLabels
+
+**Archivo de Referencia:** `ImportLabelsTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-IMPLABELS-001 | Importación de una etiqueta | Verificar creación de una etiqueta desde CATEGORIES. | VCard con una categoría. | Etiqueta registrada correctamente. |
+| PI-IMPLABELS-002 | Importación de múltiples etiquetas | Verificar creación de varias etiquetas. | VCard con múltiples categorías. | Etiquetas registradas correctamente. |
+| PI-IMPLABELS-003 | Reemplazo de etiquetas existentes | Verificar actualización de etiquetas eliminando las anteriores. | Contacto con etiquetas previas. | Etiquetas sincronizadas correctamente. |
+| PI-IMPLABELS-004 | Importación sin cambios | Verificar comportamiento idempotente. | Etiquetas idénticas a las existentes. | Sin duplicados ni inconsistencias. |
+
+---
+
+## 11.22 Integración de Importación de Fechas Importantes
+
+**Componente Integrado:** ImportImportantDates
+
+**Archivo de Referencia:** `ImportImportantDatesTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-IMPDATE-001 | Importación de fecha completa | Verificar importación de fecha con formato completo. | BDAY YYYYMMDD. | Fecha registrada correctamente. |
+| PI-IMPDATE-002 | Importación solo año | Verificar importación de año únicamente. | BDAY YYYY. | Fecha registrada correctamente. |
+| PI-IMPDATE-003 | Importación año y mes | Verificar importación parcial de fecha. | BDAY YYYYMM. | Fecha registrada correctamente. |
+| PI-IMPDATE-004 | Importación año y mes con separador | Verificar compatibilidad de formato alternativo. | BDAY YYYY-MM. | Fecha registrada correctamente. |
+| PI-IMPDATE-005 | Importación mes y día | Verificar importación sin año. | BDAY --MMDD. | Fecha registrada correctamente. |
+| PI-IMPDATE-006 | Importación mes y día con separador | Verificar compatibilidad de formato alternativo. | BDAY --MM-DD. | Fecha registrada correctamente. |
+| PI-IMPDATE-007 | Reemplazo de fecha existente | Verificar actualización de fecha previamente registrada. | BDAY actualizado. | Fecha sincronizada correctamente. |
+| PI-IMPDATE-008 | Importación sin cambios | Verificar comportamiento idempotente. | Fecha idéntica a la existente. | Sin duplicados ni inconsistencias. |
+| PI-IMPDATE-009 | Actualización de tipo de fecha | Verificar actualización del tipo asociado a la fecha. | Fecha con nuevo tipo. | Información actualizada correctamente. |
+
+---
+
+## 11.23 Integración de Exportación de Fechas Importantes
+
+**Componente Integrado:** ExportImportantDates
+
+**Archivo de Referencia:** `ExportImportantDatesTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPDATE-001 | Exportación de fecha completa | Verificar exportación en formato completo. | Fecha completa registrada. | BDAY exportado correctamente. |
+| PI-EXPDATE-002 | Exportación solo año | Verificar exportación de año únicamente. | Fecha parcial registrada. | BDAY exportado correctamente. |
+| PI-EXPDATE-003 | Exportación mes y día | Verificar exportación sin año. | Fecha parcial registrada. | BDAY exportado correctamente. |
+
+---
+
+## 11.24 Integración de Importación de Fechas desde Calendario
+
+**Componente Integrado:** ImportCalendarContactImportantDates
+
+**Archivo de Referencia:** `ImportCalendarContactImportantDatesTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-IMPCALDATE-001 | Importación de UID desde VEVENT | Verificar utilización del UID del evento como identificador. | VEVENT válido. | Identificador asignado correctamente. |
+
+---
+
+## 11.25 Integración de Exportación de Información de Contacto
+
+**Componente Integrado:** ExportContactInformation
+
+**Archivo de Referencia:** `ExportContactInformationTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-EXPINFO-001 | Exportación de correo electrónico | Verificar exportación de EMAIL. | Contacto con correo registrado. | EMAIL incluido correctamente. |
+| PI-EXPINFO-002 | Exportación de teléfono | Verificar exportación de TEL. | Contacto con teléfono registrado. | TEL incluido correctamente. |
+| PI-EXPINFO-003 | Exportación de perfil social | Verificar exportación de perfiles sociales. | Contacto con red social registrada. | Perfil exportado correctamente. |
+| PI-EXPINFO-004 | Exportación de perfil social personalizado | Verificar prioridad de nombre personalizado. | Perfil con nombre definido. | Información exportada correctamente. |
+| PI-EXPINFO-005 | Exportación de mensajería instantánea | Verificar exportación de IMPP. | Contacto con cuenta de mensajería. | Información exportada correctamente. |
+
+---
+
+## 11.26 Integración de Importación de Información de Contacto
+
+**Componente Integrado:** ImportContactInformation
+
+**Archivo de Referencia:** `ImportContactInformationTest.php`
+
+| Código | Caso de Prueba | Descripción | Entrada | Resultado Esperado |
+|----------|----------|----------|----------|----------|
+| PI-IMPINFO-001 | Importación de correo electrónico | Verificar creación de EMAIL. | EMAIL válido. | Correo registrado correctamente. |
+| PI-IMPINFO-002 | Importación de correo con tipo existente | Verificar asociación de tipo existente. | EMAIL tipo Home. | Registro correcto. |
+| PI-IMPINFO-003 | Importación de correo con nuevo tipo | Verificar creación automática de tipo. | Tipo inexistente. | Registro correcto. |
+| PI-IMPINFO-004 | Importación de teléfono | Verificar creación de TEL. | Número válido. | Teléfono registrado correctamente. |
+| PI-IMPINFO-005 | Importación de teléfono con tipo | Verificar asociación de tipo existente. | TEL tipo Cell. | Registro correcto. |
+| PI-IMPINFO-006 | Importación de perfiles sociales | Verificar importación de redes sociales. | Facebook, WhatsApp, Instagram. | Información registrada correctamente. |
+| PI-IMPINFO-007 | Importación de mensajería instantánea | Verificar importación de servicios IMPP. | Telegram, Hangouts. | Información registrada correctamente. |
+| PI-IMPINFO-008 | Actualización de correo electrónico | Verificar modificación de EMAIL existente. | EMAIL actualizado. | Información actualizada correctamente. |
+| PI-IMPINFO-009 | Reemplazo de información de contacto | Verificar sincronización eliminando registros obsoletos. | Datos modificados. | Información sincronizada correctamente. |
+
+---
+
+## 11.27 Resumen de Casos de Prueba Planificados
+
+| Métrica | Cantidad |
+|----------|----------|
+| Total de módulos cubiertos | 26 |
+| Total de archivos de prueba analizados | 26 |
+| Total de casos de prueba planificados | 159 |
+| Casos funcionales positivos | 145 |
+| Casos funcionales negativos | 14 |
+| Cobertura principal | CardDAV, CalDAV, VCard, VCalendar, Jobs, Sincronización DAV |
+| Estado esperado de ejecución | Pendiente |
+| Resultado esperado | 100% de cumplimiento de criterios definidos |
+
+---
+# 12. Cronograma de Ejecución
+
+## 12.1 Planificación General
+
+| Fase | Actividad | Duración Estimada | Responsable |
+|----------|----------|----------|----------|
+| F1 | Preparación del entorno de pruebas | 1 día | QA Team |
+| F2 | Validación de configuración DAV | 1 día | QA Team |
+| F3 | Ejecución de pruebas CardDAV | 2 días | QA Team |
+| F4 | Ejecución de pruebas CalDAV | 2 días | QA Team |
+| F5 | Ejecución de pruebas de Importación y Exportación | 2 días | QA Team |
+| F6 | Ejecución de Jobs y Sincronización | 1 día | QA Team |
+| F7 | Consolidación de resultados | 1 día | QA Team |
+| F8 | Elaboración de informe final | 1 día | QA Team |
+
+---
+
+## 12.2 Distribución de Casos por Fase
+
+| Fase | Módulos Incluidos | Casos Planificados |
+|----------|----------|----------|
+| F2 | DAVServer | 6 |
+| F3 | CardDAV, VCardContact | 23 |
+| F4 | CalDAV, CalDAVDates, CalDAVTasks | 24 |
+| F5 | Import/Export VCard, VCalendar, Contactos, Direcciones, Etiquetas, Fechas | 72 |
+| F6 | Jobs, ETags, Sincronización | 34 |
+| **Total** | **26 módulos** | **159 casos** |
+
+---
+
+# 13. Criterios de Entrada
+
+La ejecución de las pruebas de integración podrá iniciar únicamente cuando se cumplan las siguientes condiciones:
+
+| ID | Criterio |
+|----------|----------|
+| CE-01 | El código fuente se encuentre integrado en la rama definida para pruebas. |
+| CE-02 | El entorno de pruebas esté desplegado correctamente. |
+| CE-03 | La base de datos de pruebas se encuentre operativa. |
+| CE-04 | Las migraciones hayan sido ejecutadas sin errores. |
+| CE-05 | Las dependencias del proyecto estén instaladas correctamente. |
+| CE-06 | Los datos iniciales requeridos para las pruebas estén disponibles. |
+| CE-07 | El servidor DAV se encuentre habilitado y accesible. |
+| CE-08 | Los servicios CardDAV y CalDAV estén configurados correctamente. |
+
+---
+
+# 14. Criterios de Salida
+
+La fase de pruebas de integración será considerada finalizada cuando se cumplan los siguientes criterios:
+
+| ID | Criterio |
+|----------|----------|
+| CS-01 | Todos los casos de prueba planificados hayan sido ejecutados. |
+| CS-02 | Los defectos críticos identificados hayan sido corregidos. |
+| CS-03 | Los defectos de severidad alta cuenten con plan de remediación aprobado. |
+| CS-04 | El informe de resultados haya sido elaborado y revisado. |
+| CS-05 | El responsable de calidad haya emitido el veredicto correspondiente. |
+
+---
+
+# 15. Gestión de Riesgos
+
+## 15.1 Riesgos Identificados
+
+| ID | Riesgo | Probabilidad | Impacto | Mitigación |
+|----------|----------|----------|----------|----------|
+| R-01 | Incompatibilidad entre SQLite y motores productivos | Media | Alta | Ejecutar validaciones adicionales sobre MySQL y PostgreSQL. |
+| R-02 | Volumen elevado de contactos durante sincronización | Media | Alta | Planificar pruebas de carga posteriores. |
+| R-03 | Cambios en estándares DAV utilizados por clientes externos | Baja | Alta | Mantener compatibilidad con versiones soportadas. |
+| R-04 | Dependencias externas no disponibles durante las pruebas | Media | Media | Utilizar entornos controlados y mocks cuando sea necesario. |
+| R-05 | Cobertura insuficiente de módulos externos | Media | Alta | Definir fases posteriores para ampliar cobertura. |
+
+---
+
+## 15.2 Riesgos Fuera del Alcance
+
+| ID | Riesgo |
+|----------|----------|
+| RF-01 | Pruebas de rendimiento con grandes volúmenes de datos. |
+| RF-02 | Pruebas de seguridad avanzadas. |
+| RF-03 | Pruebas de recuperación ante desastres. |
+| RF-04 | Pruebas de disponibilidad continua. |
+| RF-05 | Pruebas de integración con proveedores externos no incluidos en el alcance. |
+
+---
+
+# 16. Recursos Necesarios
+
+## 16.1 Recursos Humanos
+
+| Rol | Responsabilidad |
+|----------|----------|
+| QA Lead | Supervisión y aprobación del proceso de pruebas. |
+| QA Engineer | Diseño, ejecución y documentación de pruebas. |
+| Tech Lead | Soporte técnico y resolución de incidencias. |
+| Desarrollador Backend | Corrección de defectos identificados. |
+| Product Owner | Validación funcional del sistema. |
+
+---
+
+## 16.2 Recursos Tecnológicos
+
+| Recurso | Descripción |
+|----------|----------|
+| PHP 8.3+ | Plataforma de ejecución del sistema. |
+| Laravel 12 | Framework principal de la aplicación. |
+| PHPUnit 11 | Framework de pruebas automatizadas. |
+| SQLite | Base de datos de pruebas. |
+| MySQL / PostgreSQL | Motores de referencia para validaciones posteriores. |
+| SabreDAV | Implementación de CardDAV y CalDAV. |
+| GitHub Actions | Automatización de ejecución en CI/CD. |
+
+---
+
+# 17. Entregables
+
+| ID | Entregable | Responsable |
+|----------|----------|----------|
+| E-01 | Plan de Pruebas de Integración | QA Team |
+| E-02 | Casos de Prueba de Integración | QA Team |
+| E-03 | Evidencias de Ejecución | QA Team |
+| E-04 | Registro de Incidencias | QA Team |
+| E-05 | Informe de Resultados de Integración | QA Team |
+| E-06 | Acta de Aprobación Final | QA Lead |
+
+---
+
+# 18. Aprobaciones
+
+| Rol | Responsable | Estado |
+|----------|----------|----------|
+| QA Lead | Pendiente | ⏳ |
+| Tech Lead | Pendiente | ⏳ |
+| Product Owner | Pendiente | ⏳ |
+| Arquitecto de Software | Pendiente | ⏳ |
+
+---
+
+# 19. Resumen del Plan
+
+El presente Plan de Pruebas de Integración define la estrategia para validar la interoperabilidad de los componentes DAV del sistema Monica PRM, incluyendo CardDAV, CalDAV, sincronización mediante tokens, importación y exportación de contactos, tareas y fechas importantes, así como la correcta ejecución de procesos asíncronos asociados.
+
+La planificación contempla la ejecución de **159 casos de prueba distribuidos en 26 módulos funcionales**, cubriendo los principales flujos de integración del ecosistema DAV. Asimismo, se establecen criterios de entrada y salida, gestión de riesgos, recursos requeridos y entregables necesarios para asegurar una ejecución controlada y trazable del proceso de validación.
+
+La ejecución de este plan permitirá determinar el nivel de integración alcanzado por la solución y servirá como base para la elaboración del Informe de Resultados de Pruebas de Integración correspondiente.
