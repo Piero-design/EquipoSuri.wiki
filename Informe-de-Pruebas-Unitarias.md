@@ -452,5 +452,5 @@ El equipo evidenció el dominio de técnicas profesionales de aseguramiento de c
 
 ---
 
-*Informe generado por el Equipo Suri — Sprint de Aseguramiento de Calidad (QA)*
+*Informe generado por el Equipo Suri — Sprint de Pruebas Unitarias (QA)*
 *Fecha: 19 de junio de 2026*
